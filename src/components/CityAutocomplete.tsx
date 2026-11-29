@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { MapPin, X } from 'lucide-react';
 import INDIAN_CITIES from '@/data/indianCities';
+import { SEARCH_INPUT_CLASS, SEARCH_LABEL_CLASS } from '@/lib/search-field-styles';
 
 interface CityAutocompleteProps {
   id?: string;
@@ -100,10 +101,7 @@ export default function CityAutocomplete({
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       {label && (
-        <label
-          htmlFor={inputId}
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
-        >
+        <label htmlFor={inputId} className={SEARCH_LABEL_CLASS}>
           {label}
         </label>
       )}
@@ -129,7 +127,7 @@ export default function CityAutocomplete({
             setHighlighted(-1);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-8 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+          className={`${SEARCH_INPUT_CLASS} pl-9 pr-8`}
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls={`${inputId}-list`}

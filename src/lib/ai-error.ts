@@ -1,7 +1,3 @@
-export function getGeminiModelName(): string {
-  return process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
-}
-
 export function mapGeminiError(error: unknown): {
   status: number;
   message: string;
@@ -48,6 +44,17 @@ export function mapGeminiError(error: unknown): {
       status: 404,
       message:
         'The configured Gemini model is unavailable. Set GEMINI_MODEL in .env.local to a supported model.',
+    };
+  }
+
+  if (
+    lower.includes('timeout') ||
+    lower.includes('timed out') ||
+    lower.includes('abort')
+  ) {
+    return {
+      status: 504,
+      message: 'The AI took too long to respond. Please try again.',
     };
   }
 

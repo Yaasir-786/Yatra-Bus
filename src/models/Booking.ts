@@ -14,6 +14,7 @@ export interface IBooking extends Document {
   travelDate: string;
   departureTime: string;
   arrivalTime: string;
+  arrivalDayOffset?: number;
   passengers: Passenger[];
   totalAmount: number;
   status: BookingStatus;
@@ -53,6 +54,7 @@ const BookingSchema = new Schema<IBooking>(
     travelDate: { type: String, default: '', trim: true },
     departureTime: { type: String, required: true, trim: true },
     arrivalTime: { type: String, default: '' },
+    arrivalDayOffset: { type: Number, min: 0, max: 5, default: 0 },
     passengers: { type: [PassengerSchema], required: true },
     totalAmount: { type: Number, required: true, min: 0 },
     status: {

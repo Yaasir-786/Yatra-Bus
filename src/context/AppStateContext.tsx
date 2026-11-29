@@ -19,6 +19,7 @@ import {
   User,
 } from '@/types';
 import { parseApiResponse } from '@/lib/client-api';
+import { resetAiChat } from '@/lib/ai-chat-events';
 
 interface AppStateContextValue {
   currentUser: User | null;
@@ -44,6 +45,8 @@ interface AppStateContextValue {
   addBusAndSchedule: (input: AddBusScheduleInput) => Promise<{
     success: boolean;
     schedule?: Schedule;
+    created?: number;
+    skipped?: number;
     error?: string;
   }>;
   deleteSchedule: (scheduleId: string) => Promise<{
@@ -176,6 +179,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       setCurrentUser(data.user);
       setLastBlockedUser(null);
+      resetAiChat();
       router.push('/');
       return {
         success: true,
@@ -226,6 +230,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       setCurrentUser(data.user);
       setLastBlockedUser(null);
+      resetAiChat();
       const redirectTo = data.user.role === 'admin' ? '/admin' : '/';
       router.push(redirectTo);
 
@@ -251,6 +256,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setCurrentUser(null);
       setLastBlockedUser(null);
+      resetAiChat();
       router.push('/login');
     }
   };
@@ -350,6 +356,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       const { ok, status, data } = await parseApiResponse<{
         schedule?: Schedule | null;
         totalCreated?: number;
+        created?: number;
+        skipped?: number;
       }>(res);
 
       if (status === 403 && data.code === 'USER_BLOCKED') {
@@ -365,7 +373,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
 
       await refreshSchedules();
-      return { success: true, schedule: data.schedule ?? undefined };
+      return {
+        success: true,
+        schedule: data.schedule ?? undefined,
+        created: data.created ?? data.totalCreated ?? 0,
+        skipped: data.skipped ?? 0,
+      };
     } catch {
       return { success: false, error: 'Network error while saving schedule.' };
     }

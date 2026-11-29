@@ -4,11 +4,14 @@ import ScheduleModel from '@/models/Schedule';
 import BusModel from '@/models/Bus';
 import { handleApiError } from '@/lib/auth-guard';
 import { buildScheduleQuery } from '@/lib/schedule-query';
+import { syncRouteServices } from '@/lib/service-sync';
+import { getPausedServiceIds } from '@/lib/service-visibility';
 import { serializeBus, serializeSchedule } from '@/lib/serializers';
 
 export async function GET(request: NextRequest) {
   try {
     await connectDB();
+    await syncRouteServices();
 
     const { searchParams } = new URL(request.url);
     const maxFareParam = searchParams.get('maxFare')?.trim();
@@ -20,6 +23,8 @@ export async function GET(request: NextRequest) {
       travelDate: searchParams.get('travelDate') ?? undefined,
       busType: searchParams.get('busType') ?? undefined,
       maxFare,
+      includeDeparted: searchParams.get('includeDeparted') === 'true',
+      pausedServiceIds: await getPausedServiceIds(),
     });
 
     const [scheduleDocs, busDocs] = await Promise.all([

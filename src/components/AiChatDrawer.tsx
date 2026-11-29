@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, UIMessage } from 'ai';
@@ -13,6 +13,11 @@ import {
   Square,
   X,
 } from 'lucide-react';
+import { useAppState } from '@/context/AppStateContext';
+import { AI_CHAT_RESET_EVENT } from '@/lib/ai-chat-events';
+
+/** Server totalMs is 60s; one client safety net 10s later. */
+const CLIENT_SAFETY_MS = 70000;
 
 function extractTextFromMessage(message: UIMessage): string {
   return message.parts
@@ -39,6 +44,9 @@ function formatAiError(error: Error | string): string {
     // Not JSON; keep raw message
   }
   const lower = raw.toLowerCase();
+  if (lower.includes('timeout') || lower.includes('took too long')) {
+    return 'The AI took too long to respond. Please try again.';
+  }
   if (lower.includes('401') || lower.includes('api key') || lower.includes('permission_denied')) {
     return 'Invalid or unauthorized Google Gemini API key. Check GOOGLE_GENERATIVE_AI_API_KEY.';
   }
@@ -51,73 +59,55 @@ function formatAiError(error: Error | string): string {
   return raw;
 }
 
-export default function AiChatDrawer() {
+/** One chat session. Keyed by user id, so it is thrown away on account switch. */
+function AiChatPanel({
+  userId,
+  resetSignal,
+}: {
+  userId: string | null;
+  resetSignal: number;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [localLoading, setLocalLoading] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
+  const [errorBubble, setErrorBubble] = useState<string | null>(null);
+  const lastUserText = useRef('');
 
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
         api: '/api/ai/chat',
         credentials: 'include',
-        fetch: async (url, init) => {
-          const timeoutController = new AbortController();
-          const timer = setTimeout(() => {
-            timeoutController.abort();
-          }, 30000);
-
-          const parentSignal = init?.signal;
-          const onParentAbort = () => timeoutController.abort();
-          if (parentSignal) {
-            if (parentSignal.aborted) {
-              clearTimeout(timer);
-              timeoutController.abort();
-            } else {
-              parentSignal.addEventListener('abort', onParentAbort, { once: true });
-            }
-          }
-
-          try {
-            const response = await fetch(url, {
-              ...init,
-              signal: timeoutController.signal,
-            });
-            if (!response.ok) {
-              let errText = `AI request failed (${response.status})`;
-              try {
-                const body = (await response.json()) as { error?: string };
-                if (body.error) errText = body.error;
-              } catch {
-                // Non-JSON error
-              }
-              throw new Error(errText);
-            }
-            return response;
-          } catch (err) {
-            if (
-              err instanceof DOMException &&
-              err.name === 'AbortError' &&
-              !parentSignal?.aborted
-            ) {
-              throw new Error(
-                'AI request timed out after 30 seconds. Please check your connection or API key.'
-              );
-            }
-            throw err;
-          } finally {
-            clearTimeout(timer);
-            parentSignal?.removeEventListener('abort', onParentAbort);
-          }
-        },
+        // Sent on every request so the server can drop stale cross-account history.
+        body: { userId },
       }),
-    []
+    [userId]
   );
 
-  const { messages, sendMessage, status, error, stop } = useChat({
+  const { messages, sendMessage, status, stop, setMessages } = useChat({
     transport,
+    onError: (err) => setErrorBubble(formatAiError(err)),
+    onFinish: ({ isAbort, isError, message }) => {
+      if (
+        isAbort ||
+        isError ||
+        (message?.role === 'assistant' && !extractTextFromMessage(message))
+      ) {
+        setErrorBubble(
+          'The AI could not complete that response. Please try again.'
+        );
+      }
+    },
   });
+
+  // Explicit reset via the auth event (logout/login/register).
+  useEffect(() => {
+    stop();
+    setMessages([]);
+    setInput('');
+    setErrorBubble(null);
+    lastUserText.current = '';
+    setIsOpen(false);
+  }, [resetSignal, setMessages, stop]);
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -125,42 +115,48 @@ export default function AiChatDrawer() {
     return () => window.removeEventListener('open-ai-assistant', handleOpen);
   }, []);
 
-  const isStreaming =
-    localLoading || status === 'submitted' || status === 'streaming';
+  const isStreaming = status === 'submitted' || status === 'streaming';
 
-  // Safety guard: never allow streaming indicator to hang indefinitely
+  // Single client safety timeout - no short 30s fetch timer, no 32s timer.
   useEffect(() => {
     if (!isStreaming) return;
-    const safetyTimer = setTimeout(() => {
+    const timer = setTimeout(() => {
       stop();
-      setLocalLoading(false);
-      setLocalError(
-        'AI assistant took too long to respond. Please try again.'
-      );
-    }, 32000);
-    return () => clearTimeout(safetyTimer);
+      setErrorBubble('The AI took too long to respond. Please try again.');
+    }, CLIENT_SAFETY_MS);
+    return () => clearTimeout(timer);
   }, [isStreaming, stop]);
+
+  const toolStatus = useMemo(() => {
+    if (status !== 'streaming') return null;
+    const lastAssistant = [...messages]
+      .reverse()
+      .find((m) => m.role === 'assistant');
+    const toolParts = (lastAssistant?.parts ?? []).filter((p) =>
+      p.type.startsWith('tool-')
+    ) as { toolName?: string }[];
+    const last = toolParts[toolParts.length - 1];
+    const name = last?.toolName ?? '';
+    if (name.includes('search')) return 'Searching buses...';
+    if (name.includes('seat')) return 'Checking seats...';
+    if (name.toLowerCase().includes('booking')) return 'Fetching your bookings...';
+    return toolParts.length > 0 ? 'Running live tools...' : null;
+  }, [messages, status]);
 
   const handleSend = async (promptText?: string) => {
     const query = (promptText ?? input).trim();
     if (!query || isStreaming) return;
     if (!promptText) setInput('');
-    setLocalError(null);
-    setLocalLoading(true);
+    lastUserText.current = query;
+    setErrorBubble(null);
     try {
       await sendMessage({ text: query });
     } catch (err) {
-      setLocalError(
-        err instanceof Error
-          ? formatAiError(err)
-          : 'Failed to reach AI Trip Assistant.'
+      setErrorBubble(
+        err instanceof Error ? formatAiError(err) : 'Failed to reach AI Trip Assistant.'
       );
-    } finally {
-      setLocalLoading(false);
     }
   };
-
-  const displayError = localError ?? (error ? formatAiError(error) : null);
 
   const quickPrompts = [
     'Find buses between two cities',
@@ -202,7 +198,7 @@ export default function AiChatDrawer() {
               className="rounded-lg p-1 text-indigo-100 hover:bg-white/15 hover:text-white"
               aria-label="Close AI assistant"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
           </div>
 
@@ -260,13 +256,19 @@ export default function AiChatDrawer() {
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
-                  <span>Checking live schedules...</span>
+                  <span>
+                    {status === 'submitted'
+                      ? 'Thinking...'
+                      : toolStatus ?? 'Thinking...'}
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     stop();
-                    setLocalLoading(false);
+                    setErrorBubble(
+                      'The AI response was stopped. Please try again.'
+                    );
                   }}
                   className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
                 >
@@ -276,10 +278,23 @@ export default function AiChatDrawer() {
               </div>
             )}
 
-            {displayError && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>{displayError}</span>
+            {errorBubble && (
+              <div className="flex flex-col gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{errorBubble}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const retry = lastUserText.current;
+                    setErrorBubble(null);
+                    if (retry) void handleSend(retry);
+                  }}
+                  className="ml-5 w-fit rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  Try again
+                </button>
               </div>
             )}
           </div>
@@ -326,5 +341,26 @@ export default function AiChatDrawer() {
         </div>
       )}
     </>
+  );
+}
+
+/** Identity-aware wrapper: remounting by key clears all messages/state. */
+export default function AiChatDrawer() {
+  const { currentUser } = useAppState();
+  const userId = currentUser?.id ?? null;
+  const [resetSignal, setResetSignal] = useState(0);
+
+  useEffect(() => {
+    const handleReset = () => setResetSignal((n) => n + 1);
+    window.addEventListener(AI_CHAT_RESET_EVENT, handleReset);
+    return () => window.removeEventListener(AI_CHAT_RESET_EVENT, handleReset);
+  }, []);
+
+  return (
+    <AiChatPanel
+      key={`${userId ?? 'guest'}-${resetSignal}`}
+      userId={userId}
+      resetSignal={resetSignal}
+    />
   );
 }

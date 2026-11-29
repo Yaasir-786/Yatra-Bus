@@ -14,9 +14,11 @@ import {
   Loader2,
   ShieldCheck,
 } from 'lucide-react';
+import ArrivalLabel from '@/components/ArrivalLabel';
 import SeatMap from '@/components/SeatMap';
 import { useAppState } from '@/context/AppStateContext';
 import { parseApiResponse } from '@/lib/client-api';
+import { isScheduleInPastIST } from '@/lib/date-ist';
 import { Bus, Passenger, PassengerGender, Schedule } from '@/types';
 
 interface PassengerDraft {
@@ -119,7 +121,13 @@ export default function BookSchedulePage() {
     );
   }
 
+  const departed = isScheduleInPastIST(
+    schedule.travelDate,
+    schedule.departureTime
+  );
+
   const handleToggleSeat = (seatNumber: string) => {
+    if (departed) return;
     setError(null);
     setSelectedSeats((prev) => {
       if (prev.includes(seatNumber)) {
@@ -163,6 +171,10 @@ export default function BookSchedulePage() {
     e.preventDefault();
     setError(null);
 
+    if (departed) {
+      setError('This trip has already departed. Booking is closed.');
+      return;
+    }
     if (selectedSeats.length === 0) {
       setError('Please select at least one seat from the seat map.');
       return;
@@ -250,8 +262,14 @@ export default function BookSchedulePage() {
               </span>
               <span className="inline-flex items-center gap-1 text-xs">
                 <Clock className="h-3.5 w-3.5 text-slate-400" />
-                {schedule.departureTime} → {schedule.arrivalTime} (
-                {schedule.duration})
+                {schedule.departureTime} →{' '}
+                <ArrivalLabel
+                  time={schedule.arrivalTime}
+                  offset={schedule.arrivalDayOffset ?? 0}
+                  travelDate={schedule.travelDate}
+                  showDate
+                />{' '}
+                ({schedule.duration})
               </span>
             </div>
             {bus && bus.amenities.length > 0 && (
@@ -277,19 +295,31 @@ export default function BookSchedulePage() {
         </div>
       </div>
 
+      {departed && (
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            This trip has already departed. Booking is closed for this schedule.
+            Please choose a later trip.
+          </span>
+        </div>
+      )}
+
       {/* Seat Map + Checkout Grid */}
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-slate-500">
             1. Select Seats
           </h2>
-          <SeatMap
-            totalSeats={schedule.totalSeats}
-            bookedSeats={schedule.bookedSeats}
-            selectedSeats={selectedSeats}
-            busType={schedule.busType}
-            onToggleSeat={handleToggleSeat}
-          />
+          <div className={departed ? 'pointer-events-none opacity-50' : ''}>
+            <SeatMap
+              totalSeats={schedule.totalSeats}
+              bookedSeats={schedule.bookedSeats}
+              selectedSeats={selectedSeats}
+              busType={schedule.busType}
+              onToggleSeat={handleToggleSeat}
+            />
+          </div>
         </div>
 
         <form
@@ -423,7 +453,7 @@ export default function BookSchedulePage() {
 
             <button
               type="submit"
-              disabled={selectedSeats.length === 0 || submitting}
+              disabled={departed || selectedSeats.length === 0 || submitting}
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               {submitting ? (

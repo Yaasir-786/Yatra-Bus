@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowLeftRight,
   ArrowRight,
   Bus,
   Calendar,
@@ -15,47 +14,58 @@ import {
   Zap,
 } from 'lucide-react';
 import CityAutocomplete from '@/components/CityAutocomplete';
+import SwapCitiesButton from '@/components/SwapCitiesButton';
+import { parseApiResponse } from '@/lib/client-api';
+import {
+  SEARCH_BUTTON_CLASS,
+  SEARCH_INPUT_CLASS,
+  SEARCH_LABEL_CLASS,
+} from '@/lib/search-field-styles';
 import { getTodayIST } from '@/lib/date-ist';
 import { useAppState } from '@/context/AppStateContext';
-import { Schedule } from '@/types';
+import { PopularRoute, Schedule } from '@/types';
 
 export default function HomeClient({
   initialSchedules,
+  initialRoutes,
 }: {
   initialSchedules: Schedule[];
+  initialRoutes: PopularRoute[];
 }) {
   const router = useRouter();
   const { schedules: contextSchedules, schedulesLoading } = useAppState();
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
   const [travelDate, setTravelDate] = useState('');
+  const [routes, setRoutes] = useState<PopularRoute[]>(initialRoutes);
 
   useEffect(() => {
     setTravelDate(getTodayIST());
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const loadRoutes = async () => {
+      try {
+        const res = await fetch('/api/routes', { cache: 'no-store' });
+        const { ok, data } = await parseApiResponse<{ routes: PopularRoute[] }>(
+          res
+        );
+        if (ok && !cancelled && Array.isArray(data.routes)) {
+          setRoutes(data.routes.slice(0, 12));
+        }
+      } catch {
+        // Keep the server-rendered routes when the refresh fails.
+      }
+    };
+    void loadRoutes();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const activeSchedules =
     contextSchedules.length > 0 ? contextSchedules : initialSchedules;
-
-  const popularRoutes = useMemo(() => {
-    const routeMap = new Map<
-      string,
-      { origin: string; destination: string; startingFare: number; duration: string }
-    >();
-    for (const s of activeSchedules) {
-      const key = `${s.origin}::${s.destination}`;
-      const existing = routeMap.get(key);
-      if (!existing || s.fare < existing.startingFare) {
-        routeMap.set(key, {
-          origin: s.origin,
-          destination: s.destination,
-          startingFare: s.fare,
-          duration: s.duration || '4h 00m',
-        });
-      }
-    }
-    return Array.from(routeMap.values()).slice(0, 8);
-  }, [activeSchedules]);
 
   const uniqueBusCount = useMemo(
     () => new Set(activeSchedules.map((s) => s.busId)).size,
@@ -72,7 +82,8 @@ export default function HomeClient({
     const params = new URLSearchParams();
     if (origin) params.set('origin', origin);
     if (destination) params.set('destination', destination);
-    if (travelDate) params.set('date', travelDate);
+    // A bus search is always for exactly one date (today by default).
+    params.set('date', travelDate || getTodayIST());
     router.push(`/buses?${params.toString()}`);
   };
 
@@ -121,15 +132,10 @@ export default function HomeClient({
               </div>
 
               <div className="flex justify-center md:col-span-1">
-                <button
-                  type="button"
-                  onClick={handleSwapCities}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-indigo-50 hover:text-indigo-600"
-                  title="Swap origin and destination"
-                  aria-label="Swap origin and destination"
-                >
-                  <ArrowLeftRight className="h-4 w-4" />
-                </button>
+                <SwapCitiesButton
+                  onSwap={handleSwapCities}
+                  disabled={!origin && !destination}
+                />
               </div>
 
               <div className="md:col-span-4">
@@ -144,10 +150,7 @@ export default function HomeClient({
               </div>
 
               <div className="md:col-span-2">
-                <label
-                  htmlFor="home-date"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500"
-                >
+                <label htmlFor="home-date" className={SEARCH_LABEL_CLASS}>
                   Journey Date
                 </label>
                 <div className="relative">
@@ -157,7 +160,7 @@ export default function HomeClient({
                     type="date"
                     value={travelDate}
                     onChange={(e) => setTravelDate(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-3 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className={`${SEARCH_INPUT_CLASS} pl-9 pr-3`}
                   />
                 </div>
               </div>
@@ -165,7 +168,7 @@ export default function HomeClient({
               <div className="md:col-span-1">
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+                  className={`${SEARCH_BUTTON_CLASS} w-full`}
                 >
                   <Search className="h-4 w-4" />
                   Search
@@ -217,7 +220,7 @@ export default function HomeClient({
           </Link>
         </div>
 
-        {popularRoutes.length === 0 ? (
+        {routes.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <Bus className="mx-auto h-9 w-9 text-slate-300" />
             <h3 className="mt-3 text-base font-bold text-slate-900">
@@ -230,12 +233,14 @@ export default function HomeClient({
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {popularRoutes.map((route) => (
+            {routes.map((route) => (
               <Link
                 key={`${route.origin}-${route.destination}`}
                 href={`/buses?origin=${encodeURIComponent(
                   route.origin
-                )}&destination=${encodeURIComponent(route.destination)}`}
+                )}&destination=${encodeURIComponent(
+                  route.destination
+                )}&date=${travelDate || getTodayIST()}`}
                 className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">

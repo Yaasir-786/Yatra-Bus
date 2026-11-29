@@ -5,6 +5,7 @@ import { handleApiError, requireActiveUser } from '@/lib/auth-guard';
 import BookingModel from '@/models/Booking';
 import ScheduleModel from '@/models/Schedule';
 import { serializeBooking } from '@/lib/serializers';
+import { isTripDeparted } from '@/lib/trip-utils';
 
 export async function PATCH(
   _request: NextRequest,
@@ -41,6 +42,13 @@ export async function PATCH(
 
     if (booking.status === 'cancelled') {
       return NextResponse.json({ booking: serializeBooking(booking) });
+    }
+
+    if (isTripDeparted(booking.travelDate, booking.departureTime)) {
+      return NextResponse.json(
+        { error: 'This trip has already departed' },
+        { status: 400 }
+      );
     }
 
     booking.status = 'cancelled';

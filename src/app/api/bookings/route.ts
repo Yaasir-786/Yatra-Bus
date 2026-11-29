@@ -155,6 +155,7 @@ export async function POST(request: NextRequest) {
         travelDate: updatedSchedule.travelDate ?? '',
         departureTime: updatedSchedule.departureTime,
         arrivalTime: updatedSchedule.arrivalTime,
+        arrivalDayOffset: updatedSchedule.arrivalDayOffset ?? 0,
         passengers: passengers.map((p, idx) => ({
           name: p.name.trim(),
           age: Number(p.age),

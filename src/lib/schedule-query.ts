@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import { getNowIST, getWeekdayIST } from '@/lib/date-ist';
 import { BusType } from '@/types';
 
@@ -11,6 +12,27 @@ export interface ScheduleQueryParams {
   travelDate?: string;
   busType?: string;
   maxFare?: number;
+  /** Include already-departed trips when searching today (for greyed cards). */
+  includeDeparted?: boolean;
+  /** IDs of paused RouteServices to hide from public results. */
+  pausedServiceIds?: string[];
+}
+
+/**
+ * The single shared "bookable" rule: legacy recurring docs (travelDate '' or
+ * missing) stay visible; dated docs must not have departed in IST yet.
+ * Used by search, stats, /api/routes and the home page's initial data.
+ */
+export function getBookableScheduleQuery(): Record<string, unknown> {
+  const now = getNowIST();
+  return {
+    $or: [
+      { travelDate: '' },
+      { travelDate: { $exists: false } },
+      { travelDate: { $gt: now.date } },
+      { travelDate: now.date, departureTime: { $gt: now.time } },
+    ],
+  };
 }
 
 export function buildScheduleQuery(
@@ -18,6 +40,7 @@ export function buildScheduleQuery(
 ): Record<string, unknown> {
   const query: Record<string, unknown> = {};
   const andConditions: Record<string, unknown>[] = [];
+  const now = getNowIST();
 
   const origin = params.origin?.trim();
   const destination = params.destination?.trim();
@@ -31,7 +54,10 @@ export function buildScheduleQuery(
   if (destination) {
     query.destination = new RegExp(`^${escapeRegex(destination)}$`, 'i');
   }
-  if (busType && (['AC', 'Non-AC', 'Sleeper'] as BusType[]).includes(busType as BusType)) {
+  if (
+    busType &&
+    (['AC', 'Non-AC', 'Sleeper'] as BusType[]).includes(busType as BusType)
+  ) {
     query.busType = busType;
   }
   if (typeof maxFare === 'number' && !Number.isNaN(maxFare) && maxFare > 0) {
@@ -56,17 +82,30 @@ export function buildScheduleQuery(
         ],
       });
     }
+    // Past dates yield no results; tell the UI via the search endpoint.
+    if (travelDate < now.date && !params.includeDeparted) {
+      query._id = { $in: [] };
+    }
+    // For "today" searches, hide already-departed trips unless explicitly asked.
+    if (travelDate === now.date && !params.includeDeparted) {
+      andConditions.push({
+        $or: [
+          { travelDate: { $ne: now.date } },
+          { departureTime: { $gt: now.time } },
+        ],
+      });
+    }
   } else {
-    // Hide dated schedules whose departure date+time in IST is already in the past;
-    // keep legacy recurring docs (travelDate: '' or missing).
-    const now = getNowIST();
+    andConditions.push(getBookableScheduleQuery());
+  }
+
+  if (params.pausedServiceIds) {
     andConditions.push({
-      $or: [
-        { travelDate: '' },
-        { travelDate: { $exists: false } },
-        { travelDate: { $gt: now.date } },
-        { travelDate: now.date, departureTime: { $gt: now.time } },
-      ],
+      serviceId: {
+        $nin: params.pausedServiceIds
+          .filter((id) => Types.ObjectId.isValid(id))
+          .map((id) => new Types.ObjectId(id)),
+      },
     });
   }
 

@@ -16,10 +16,37 @@ import {
   Ticket,
   XCircle,
 } from 'lucide-react';
+import ArrivalLabel from '@/components/ArrivalLabel';
+import BookingStatusChip from '@/components/BookingStatusChip';
 import TicketModal from '@/components/TicketModal';
 import { useAppState } from '@/context/AppStateContext';
 import { parseApiResponse } from '@/lib/client-api';
 import { Booking } from '@/types';
+
+type MyTab = 'upcoming' | 'departed' | 'cancelled';
+interface Counts {
+  upcoming: number;
+  departed: number;
+  cancelled: number;
+  all: number;
+}
+
+function departsHint(booking: Booking): string {
+  const diff = new Date(booking.departureAt).getTime() - Date.now();
+  if (diff <= 0) return '';
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `Departs in ${mins}m`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `Departs in ${hours}h ${mins % 60}m`;
+  const d = new Date(booking.departureAt);
+  return `Departs ${new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(d)}`;
+}
 
 function MyBookingsContent() {
   const router = useRouter();
@@ -28,12 +55,16 @@ function MyBookingsContent() {
     useAppState();
 
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [counts, setCounts] = useState<Counts>({
+    upcoming: 0,
+    departed: 0,
+    cancelled: 0,
+    all: 0,
+  });
   const [loading, setLoading] = useState<boolean>(true);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'confirmed' | 'cancelled'
-  >('all');
+  const [tab, setTab] = useState<MyTab>('upcoming');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const justBookedRef = searchParams.get('booked');
 
@@ -48,19 +79,19 @@ function MyBookingsContent() {
       });
       const { ok, status, data } = await parseApiResponse<{
         bookings: Booking[];
+        counts: Counts;
       }>(res);
 
       if (status === 403 && data.code === 'USER_BLOCKED') {
         handleBlockedResponse(currentUser);
         return;
       }
-
       if (!ok) {
         setError(data.error ?? 'Failed to fetch your bookings.');
         return;
       }
-
       setBookings(data.bookings ?? []);
+      if (data.counts) setCounts(data.counts);
     } catch {
       setError('Network error while loading bookings.');
     } finally {
@@ -74,35 +105,35 @@ function MyBookingsContent() {
       router.replace('/blocked');
       return;
     }
-    if (currentUser) {
-      void fetchMyBookings();
-    } else {
-      setLoading(false);
-    }
+    if (currentUser) void fetchMyBookings();
+    else setLoading(false);
   }, [authLoading, currentUser, router, fetchMyBookings]);
 
   const filteredBookings = useMemo(() => {
-    return bookings.filter((b) =>
-      statusFilter === 'all' ? true : b.status === statusFilter
-    );
-  }, [bookings, statusFilter]);
+    const list = bookings.filter((b) => b.phase === tab);
+    const dir = tab === 'upcoming' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      if (tab === 'cancelled')
+        return (
+          dir * (new Date(b.bookedAt).getTime() - new Date(a.bookedAt).getTime())
+        );
+      return (
+        dir *
+        (new Date(a.departureAt).getTime() - new Date(b.departureAt).getTime())
+      );
+    });
+  }, [bookings, tab]);
 
   const handleCancel = async (bookingId: string) => {
     setCancellingId(bookingId);
     setError(null);
     const result = await cancelBooking(bookingId);
     setCancellingId(null);
-
     if (!result.success) {
       setError(result.error ?? 'Could not cancel ticket.');
       return;
     }
-
-    if (result.booking) {
-      setBookings((prev) =>
-        prev.map((b) => (b.id === bookingId ? result.booking! : b))
-      );
-    }
+    await fetchMyBookings();
   };
 
   if (authLoading) {
@@ -138,9 +169,14 @@ function MyBookingsContent() {
     );
   }
 
-  if (currentUser.status === 'blocked') {
-    return null;
-  }
+  if (currentUser.status === 'blocked') return null;
+
+  const emptyMessage =
+    tab === 'upcoming'
+      ? 'No upcoming trips - Search buses'
+      : tab === 'departed'
+      ? 'No past trips yet'
+      : 'No cancelled tickets';
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -158,18 +194,24 @@ function MyBookingsContent() {
         </div>
 
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
-          {(['all', 'confirmed', 'cancelled'] as const).map((tab) => (
+          {(
+            [
+              ['upcoming', 'Upcoming'],
+              ['departed', 'Past'],
+              ['cancelled', 'Cancelled'],
+            ] as [MyTab, string][]
+          ).map(([key, label]) => (
             <button
-              key={tab}
+              key={key}
               type="button"
-              onClick={() => setStatusFilter(tab)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                statusFilter === tab
+              onClick={() => setTab(key)}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                tab === key
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
-              {tab}
+              {label} ({counts[key]})
             </button>
           ))}
         </div>
@@ -202,10 +244,12 @@ function MyBookingsContent() {
         <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <Ticket className="mx-auto h-10 w-10 text-slate-300" />
           <h2 className="mt-3 text-base font-bold text-slate-900">
-            No bookings found
+            {emptyMessage}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Search available intercity buses to book your next trip.
+            {tab === 'upcoming'
+              ? 'Search available intercity buses to book your next trip.'
+              : 'Your tickets will appear here when their status changes.'}
           </p>
           <Link
             href="/buses"
@@ -217,13 +261,17 @@ function MyBookingsContent() {
       ) : (
         <div className="mt-6 space-y-4">
           {filteredBookings.map((booking) => {
-            const isConfirmed = booking.status === 'confirmed';
             const isCancelling = cancellingId === booking.id;
+            const canCancel = booking.phase === 'upcoming';
 
             return (
               <div
                 key={booking.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-xs ${
+                  booking.phase === 'departed' || booking.phase === 'cancelled'
+                    ? 'opacity-70'
+                    : ''
+                }`}
               >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="space-y-2">
@@ -231,20 +279,13 @@ function MyBookingsContent() {
                       <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
                         {booking.bookingRef}
                       </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          isConfirmed
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : 'bg-rose-100 text-rose-700'
-                        }`}
-                      >
-                        {isConfirmed ? (
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5" />
-                        )}
-                        {isConfirmed ? 'Confirmed' : 'Cancelled'}
-                      </span>
+                      <BookingStatusChip booking={booking} compact />
+                      {booking.phase === 'upcoming' && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600">
+                          <Clock className="h-3 w-3" />
+                          {departsHint(booking)}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 text-lg font-bold text-slate-900">
@@ -265,7 +306,15 @@ function MyBookingsContent() {
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5 text-slate-400" />
                         {booking.departureTime}
-                        {booking.arrivalTime ? ` - ${booking.arrivalTime}` : ''}
+                        {booking.arrivalTime ? ' - ' : ''}
+                        {booking.arrivalTime && (
+                          <ArrivalLabel
+                            time={booking.arrivalTime}
+                            offset={booking.arrivalDayOffset ?? 0}
+                            travelDate={booking.travelDate}
+                            showDate
+                          />
+                        )}
                       </span>
                     </div>
 
@@ -300,7 +349,7 @@ function MyBookingsContent() {
                         View E-Ticket
                       </button>
 
-                      {isConfirmed && (
+                      {canCancel && (
                         <button
                           type="button"
                           disabled={isCancelling}

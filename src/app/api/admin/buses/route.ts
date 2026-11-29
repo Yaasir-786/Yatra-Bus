@@ -1,83 +1,87 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { HydratedDocument } from 'mongoose';
 import { connectDB } from '@/lib/mongodb';
 import { handleApiError, requireAdmin } from '@/lib/auth-guard';
-import { addDaysIST, getTodayIST, getWeekdayIST } from '@/lib/date-ist';
+import { getNowIST, getTodayIST } from '@/lib/date-ist';
+import {
+  generateServiceTrips,
+  insertSchedulesSkippingDuplicates,
+} from '@/lib/schedule-generator';
+import { calculateTripDuration, tripDurationMinutes } from '@/lib/trip-utils';
+import { syncRouteServices } from '@/lib/service-sync';
+import {
+  serializeBus,
+  serializeRouteService,
+  serializeSchedule,
+} from '@/lib/serializers';
+import RouteServiceModel from '@/models/RouteService';
+import BookingModel from '@/models/Booking';
+import ScheduleModel from '@/models/Schedule';
 import BusModel from '@/models/Bus';
-import ScheduleModel, { ISchedule } from '@/models/Schedule';
-import { serializeBus, serializeSchedule } from '@/lib/serializers';
 import { BusType, DAYS_OF_WEEK, DayOfWeek } from '@/types';
 
-function calculateTripDuration(
-  departureTime: string,
-  arrivalTime: string
-): string {
-  const [depH, depM] = departureTime.split(':').map(Number);
-  const [arrH, arrM] = arrivalTime.split(':').map(Number);
-  if (
-    Number.isNaN(depH) ||
-    Number.isNaN(depM) ||
-    Number.isNaN(arrH) ||
-    Number.isNaN(arrM)
-  ) {
-    return '4h 00m';
-  }
-  const startMins = depH * 60 + depM;
-  let endMins = arrH * 60 + arrM;
-  if (endMins <= startMins) {
-    endMins += 24 * 60;
-  }
-  const diff = endMins - startMins;
-  const hours = Math.floor(diff / 60);
-  const mins = diff % 60;
-  return `${hours}h ${String(mins).padStart(2, '0')}m`;
-}
-
-async function insertSchedulesSkippingDuplicates(
-  docs: Record<string, unknown>[]
-): Promise<HydratedDocument<ISchedule>[]> {
-  if (docs.length === 0) return [];
-  try {
-    return (await ScheduleModel.insertMany(docs, {
-      ordered: false,
-    })) as HydratedDocument<ISchedule>[];
-  } catch (err: unknown) {
-    // Mongoose/MongoDB ordered:false throws BulkWriteError on duplicate keys (code 11000)
-    // while still inserting all non-duplicate docs.
-    if (
-      typeof err === 'object' &&
-      err !== null &&
-      'insertedDocs' in err &&
-      Array.isArray((err as { insertedDocs?: unknown[] }).insertedDocs)
-    ) {
-      return (err as { insertedDocs: HydratedDocument<ISchedule>[] })
-        .insertedDocs;
-    }
-    if (
-      typeof err === 'object' &&
-      err !== null &&
-      'code' in err &&
-      (err as { code?: unknown }).code === 11000
-    ) {
-      return [];
-    }
-    throw err;
-  }
+function validOffset(value: unknown): number {
+  const n = Number(value ?? 0);
+  return Number.isInteger(n) && n >= 0 && n <= 5 ? n : -1;
 }
 
 export async function GET() {
   try {
     await requireAdmin();
     await connectDB();
+    await syncRouteServices();
 
-    const [buses, schedules] = await Promise.all([
+    const [buses, services, schedules] = await Promise.all([
       BusModel.find().sort({ createdAt: -1 }).lean(),
+      RouteServiceModel.find().sort({ createdAt: -1 }).lean(),
       ScheduleModel.find().sort({ travelDate: 1, departureTime: 1 }).lean(),
     ]);
 
+    // Upcoming confirmed bookings per service (for the pause warning).
+    const now = getNowIST();
+    const upcomingTrips = await ScheduleModel.find({
+      serviceId: { $exists: true },
+      $or: [
+        { travelDate: { $gt: now.date } },
+        { travelDate: now.date, departureTime: { $gt: now.time } },
+      ],
+    })
+      .select('_id serviceId')
+      .lean<{ _id: import('mongoose').Types.ObjectId; serviceId: import('mongoose').Types.ObjectId }[]>();
+    const bookingCounts: Record<string, number> = {};
+    if (upcomingTrips.length > 0) {
+      const grouped = await BookingModel.aggregate<{
+        _id: import('mongoose').Types.ObjectId;
+        n: number;
+      }>([
+        {
+          $match: {
+            status: 'confirmed',
+            scheduleId: { $in: upcomingTrips.map((t) => t._id) },
+          },
+        },
+        {
+          $lookup: {
+            from: 'schedules',
+            localField: 'scheduleId',
+            foreignField: '_id',
+            as: 'trip',
+          },
+        },
+        { $unwind: '$trip' },
+        { $group: { _id: '$trip.serviceId', n: { $sum: 1 } } },
+      ]);
+      for (const row of grouped) bookingCounts[row._id.toString()] = row.n;
+    }
+
     return NextResponse.json({
       buses: buses.map(serializeBus),
-      schedules: schedules.map(serializeSchedule),
+      services: services.map(serializeRouteService),
+      serviceBookingCounts: bookingCounts,
+      schedules: schedules.map((s) => ({
+        ...serializeSchedule(s),
+        serviceId: s.serviceId?.toString() ?? undefined,
+        isReturnLeg: Boolean(s.isReturnLeg),
+      })),
     });
   } catch (error) {
     return handleApiError(error);
@@ -97,15 +101,14 @@ export async function POST(request: NextRequest) {
       destination?: string;
       departureTime?: string;
       arrivalTime?: string;
-      duration?: string;
+      arrivalDayOffset?: number;
       fare?: number;
       operatingDays?: string[];
       startDate?: string;
-      daysAhead?: number;
       createReturn?: boolean;
-      returnDate?: string;
       returnDepartureTime?: string;
       returnArrivalTime?: string;
+      returnArrivalDayOffset?: number;
     };
 
     const busName = body.busName?.trim() ?? '';
@@ -117,9 +120,8 @@ export async function POST(request: NextRequest) {
     const destination = body.destination?.trim() ?? '';
     const departureTime = body.departureTime?.trim() ?? '';
     const arrivalTime = body.arrivalTime?.trim() ?? '';
-    const duration =
-      body.duration?.trim() ||
-      calculateTripDuration(departureTime, arrivalTime);
+    const arrivalDayOffset = validOffset(body.arrivalDayOffset);
+    const returnArrivalDayOffset = validOffset(body.returnArrivalDayOffset);
     const fare = Number(body.fare ?? 0);
 
     const parsedDays = Array.isArray(body.operatingDays)
@@ -131,10 +133,6 @@ export async function POST(request: NextRequest) {
       parsedDays.length > 0 ? parsedDays : [...DAYS_OF_WEEK];
 
     const startDate = body.startDate?.trim() || getTodayIST();
-    const rawDaysAhead = Number(body.daysAhead ?? 30);
-    const daysAhead = Number.isFinite(rawDaysAhead)
-      ? Math.min(Math.max(Math.trunc(rawDaysAhead), 1), 90)
-      : 30;
 
     if (
       !busName ||
@@ -150,19 +148,54 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
     if (origin.toLowerCase() === destination.toLowerCase()) {
       return NextResponse.json(
         { error: 'Origin and destination cities must be different.' },
         { status: 400 }
       );
     }
-
     if (!Number.isInteger(totalSeats) || totalSeats < 12 || totalSeats > 60) {
       return NextResponse.json(
         { error: 'Total seats must be between 12 and 60.' },
         { status: 400 }
       );
+    }
+    if (arrivalDayOffset < 0 || returnArrivalDayOffset < 0) {
+      return NextResponse.json(
+        { error: 'Arrival day offset must be between 0 and 5.' },
+        { status: 400 }
+      );
+    }
+    const onwardMinutes = tripDurationMinutes(
+      departureTime,
+      arrivalTime,
+      arrivalDayOffset
+    );
+    if (onwardMinutes <= 0) {
+      return NextResponse.json(
+        { error: 'Arrival must be after departure.' },
+        { status: 400 }
+      );
+    }
+    if (startDate < getTodayIST()) {
+      return NextResponse.json(
+        { error: 'Start date cannot be in the past.' },
+        { status: 400 }
+      );
+    }
+
+    const rDep = body.returnDepartureTime?.trim() ?? '';
+    const rArr = body.returnArrivalTime?.trim() ?? '';
+    const hasReturn = Boolean(body.createReturn && rDep && rArr);
+    const returnFare = fare;
+    if (hasReturn) {
+      const rMinutes = tripDurationMinutes(rDep, rArr, returnArrivalDayOffset);
+      if (rMinutes <= 0) {
+        return NextResponse.json(
+          { error: 'Return arrival must be after return departure.' },
+          { status: 400 }
+        );
+      }
     }
 
     await connectDB();
@@ -178,75 +211,71 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const daySet = new Set<DayOfWeek>(operatingDays);
-    const onwardDocs: Record<string, unknown>[] = [];
-    for (let i = 0; i < daysAhead; i++) {
-      const dateStr = addDaysIST(startDate, i);
-      const weekday = getWeekdayIST(dateStr);
-      if (weekday && daySet.has(weekday)) {
-        onwardDocs.push({
-          busId: bus._id,
-          busName: bus.busName,
-          busNumber: bus.busNumber,
-          busType: bus.busType,
-          totalSeats: bus.totalSeats,
-          origin,
-          destination,
-          travelDate: dateStr,
-          departureTime,
-          arrivalTime,
-          duration,
-          fare,
-          bookedSeats: [],
-          operatingDays,
-        });
-      }
-    }
-
-    const insertedOnward = await insertSchedulesSkippingDuplicates(onwardDocs);
-
-    let insertedReturn: Awaited<ReturnType<typeof insertSchedulesSkippingDuplicates>> = [];
-    if (body.createReturn) {
-      const rStart = body.returnDate?.trim() || startDate;
-      const rDep = body.returnDepartureTime?.trim() || departureTime;
-      const rArr = body.returnArrivalTime?.trim() || arrivalTime;
-      const rDuration = calculateTripDuration(rDep, rArr);
-
-      const returnDocs: Record<string, unknown>[] = [];
-      for (let i = 0; i < daysAhead; i++) {
-        const dateStr = addDaysIST(rStart, i);
-        const weekday = getWeekdayIST(dateStr);
-        if (weekday && daySet.has(weekday)) {
-          returnDocs.push({
-            busId: bus._id,
-            busName: bus.busName,
-            busNumber: bus.busNumber,
-            busType: bus.busType,
-            totalSeats: bus.totalSeats,
-            origin: destination,
-            destination: origin,
-            travelDate: dateStr,
+    const service = await RouteServiceModel.create({
+      busId: bus._id,
+      busName: bus.busName,
+      busNumber: bus.busNumber,
+      busType: bus.busType,
+      totalSeats: bus.totalSeats,
+      origin,
+      destination,
+      departureTime,
+      arrivalTime,
+      arrivalDayOffset,
+      duration: calculateTripDuration(departureTime, arrivalTime, arrivalDayOffset),
+      fare,
+      operatingDays,
+      startDate,
+      active: true,
+      return: hasReturn
+        ? {
+            enabled: true,
             departureTime: rDep,
             arrivalTime: rArr,
-            duration: rDuration,
-            fare,
-            bookedSeats: [],
-            operatingDays,
-          });
-        }
-      }
+            arrivalDayOffset: returnArrivalDayOffset,
+            fare: returnFare,
+          }
+        : { enabled: false },
+    });
 
-      insertedReturn = await insertSchedulesSkippingDuplicates(returnDocs);
-    }
+    const docs = generateServiceTrips({
+      serviceId: service._id,
+      busId: service.busId,
+      busName: service.busName,
+      busNumber: service.busNumber,
+      busType: service.busType,
+      totalSeats: service.totalSeats,
+      origin: service.origin,
+      destination: service.destination,
+      departureTime: service.departureTime,
+      arrivalTime: service.arrivalTime,
+      arrivalDayOffset: service.arrivalDayOffset,
+      duration: service.duration,
+      fare: service.fare,
+      operatingDays: service.operatingDays,
+      return: service.return,
+      startDate: service.startDate,
+    });
+    const inserted = await insertSchedulesSkippingDuplicates(docs);
 
     return NextResponse.json(
       {
         bus: serializeBus(bus),
-        schedule: insertedOnward[0] ? serializeSchedule(insertedOnward[0]) : null,
-        schedulesCount: insertedOnward.length,
-        returnSchedulesCount: insertedReturn.length,
-        totalCreated: insertedOnward.length + insertedReturn.length,
-        createdReturn: insertedReturn.length > 0,
+        service: serializeRouteService(service),
+        schedule: inserted[0]
+          ? {
+              id: inserted[0]._id.toString(),
+              serviceId: service._id.toString(),
+              isReturnLeg: false,
+              travelDate: inserted[0].travelDate,
+              departureTime: inserted[0].departureTime,
+              arrivalTime: inserted[0].arrivalTime,
+              fare: inserted[0].fare,
+            }
+          : null,
+        totalCreated: inserted.length,
+        created: inserted.length,
+        skipped: Math.max(docs.length - inserted.length, 0),
       },
       { status: 201 }
     );

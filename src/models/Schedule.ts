@@ -16,6 +16,9 @@ export interface ISchedule extends Document {
   totalSeats: number;
   bookedSeats: string[];
   operatingDays: DayOfWeek[];
+  serviceId?: Types.ObjectId;
+  isReturnLeg?: boolean;
+  arrivalDayOffset?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -44,11 +47,15 @@ const ScheduleSchema = new Schema<ISchedule>(
       enum: DAYS_OF_WEEK,
       default: [...DAYS_OF_WEEK],
     },
+    serviceId: { type: Schema.Types.ObjectId, ref: 'RouteService', index: true },
+    isReturnLeg: { type: Boolean, default: false },
+    arrivalDayOffset: { type: Number, min: 0, max: 5, default: 0 },
   },
   { timestamps: true }
 );
 
 ScheduleSchema.index({ origin: 1, destination: 1, travelDate: 1 });
+ScheduleSchema.index({ serviceId: 1, travelDate: 1 });
 ScheduleSchema.index(
   { busId: 1, origin: 1, destination: 1, travelDate: 1, departureTime: 1 },
   { unique: true }

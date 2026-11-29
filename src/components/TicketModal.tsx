@@ -12,6 +12,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import ArrivalLabel from '@/components/ArrivalLabel';
 import { Booking } from '@/types';
 
 interface TicketModalProps {
@@ -23,6 +24,12 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
   if (!booking) return null;
 
   const isConfirmed = booking.status === 'confirmed';
+  const phaseLabel =
+    booking.phase === 'upcoming'
+      ? 'Upcoming'
+      : booking.phase === 'departed'
+      ? 'Departed'
+      : 'Cancelled';
   const unitFare = Math.round(
     booking.totalAmount / Math.max(booking.passengers.length, 1)
   );
@@ -56,7 +63,7 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
               ) : (
                 <XCircle className="h-3.5 w-3.5" />
               )}
-              {isConfirmed ? 'Confirmed' : 'Cancelled'}
+              {phaseLabel}
             </span>
             <button
               type="button"
@@ -67,6 +74,30 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
               <X className="h-5 w-5" />
             </button>
           </div>
+        </div>
+
+        {/* Status banner */}
+        <div
+          className={`flex items-center justify-between px-6 py-2.5 text-xs font-semibold ${
+            booking.phase === 'upcoming'
+              ? 'bg-indigo-50 text-indigo-700'
+              : booking.phase === 'departed'
+              ? 'bg-slate-200 text-slate-700'
+              : 'bg-rose-50 text-rose-700'
+          }`}
+        >
+          <span>
+            {booking.phase === 'upcoming'
+              ? `Upcoming - departs ${new Date(booking.departureAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`
+              : booking.phase === 'departed'
+              ? `Departed - ${new Date(booking.departureAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}`
+              : 'Cancelled'}
+          </span>
+          {booking.phase === 'departed' && (
+            <span className="rounded border border-slate-400 px-2 py-0.5 text-[10px] font-extrabold tracking-wider">
+              COMPLETED / DEPARTED
+            </span>
+          )}
         </div>
 
         {/* Ticket Body */}
@@ -94,7 +125,15 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
                 <Clock className="h-3.5 w-3.5 text-slate-400" />
                 <span>
                   {booking.departureTime}
-                  {booking.arrivalTime ? ` - ${booking.arrivalTime}` : ''}
+                  {booking.arrivalTime ? ' - ' : ''}
+                  {booking.arrivalTime && (
+                    <ArrivalLabel
+                      time={booking.arrivalTime}
+                      offset={booking.arrivalDayOffset ?? 0}
+                      travelDate={booking.travelDate}
+                      showDate
+                    />
+                  )}
                 </span>
               </div>
               <div className="col-span-2 sm:col-span-1">
