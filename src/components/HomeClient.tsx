@@ -94,10 +94,10 @@ export default function HomeClient({
   return (
     <div className="pb-16">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-700 py-14 text-white sm:py-20">
+      <section className="relative overflow-hidden py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-indigo-100 backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FC] px-3.5 py-1 text-xs font-semibold text-[#0B6FD0]">
               <Zap className="h-3.5 w-3.5" />
               {schedulesLoading && activeSchedules.length === 0
                 ? 'Loading live MongoDB schedules...'
@@ -105,10 +105,10 @@ export default function HomeClient({
                 ? `${activeSchedules.length} Live Schedules Across ${uniqueBusCount} Verified Buses`
                 : 'Pan-India Intercity Bus Booking'}
             </span>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl">
               Book Intercity Bus Tickets Across India
             </h1>
-            <p className="mt-3 text-base text-indigo-100 sm:text-lg">
+            <p className="mt-3 text-base text-[#64748B] sm:text-lg">
               Choose your preferred seat on an interactive 2×2 map, get instant
               E-Tickets, and travel seamlessly with trusted operators.
             </p>
@@ -117,7 +117,7 @@ export default function HomeClient({
           {/* Search Card */}
           <form
             onSubmit={handleSearch}
-            className="mt-8 rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:p-6"
+            className="mt-8 rounded-[20px] border border-[#E8EDF5] bg-white p-5 text-[#0F172A] shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-6"
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
               <div className="md:col-span-4">
@@ -127,7 +127,7 @@ export default function HomeClient({
                   value={origin}
                   onChange={setOrigin}
                   placeholder="Origin city..."
-                  iconColor="text-indigo-600"
+                  iconColor="text-[#0B6FD0]"
                 />
               </div>
 
@@ -145,7 +145,7 @@ export default function HomeClient({
                   value={destination}
                   onChange={setDestination}
                   placeholder="Destination city..."
-                  iconColor="text-rose-500"
+                  iconColor="text-[#DC2626]"
                 />
               </div>
 
@@ -154,7 +154,7 @@ export default function HomeClient({
                   Journey Date
                 </label>
                 <div className="relative">
-                  <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     id="home-date"
                     type="date"
@@ -176,12 +176,12 @@ export default function HomeClient({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EDF5] pt-3.5 text-xs text-[#64748B]">
               <span>
                 Search any Indian city above or{' '}
                 <Link
                   href="/buses"
-                  className="font-semibold text-indigo-600 hover:underline"
+                  className="font-semibold text-[#0B6FD0] hover:underline"
                 >
                   browse all available schedules
                 </Link>
@@ -190,7 +190,7 @@ export default function HomeClient({
               <button
                 type="button"
                 onClick={openAiDrawer}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-700 transition-colors hover:bg-indigo-100"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FC] px-3.5 py-1.5 font-semibold text-[#0B6FD0] transition-colors hover:bg-[#D6E9FA]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Ask AI Trip Assistant
@@ -201,32 +201,32 @@ export default function HomeClient({
       </section>
 
       {/* Popular Routes */}
-      <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            <h2 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
               Popular Bus Routes
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#64748B]">
               Live corridors loaded from MongoDB with AC, Non-AC, and Sleeper
               options
             </p>
           </div>
           <Link
             href="/buses"
-            className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+            className="text-sm font-semibold text-[#0B6FD0] hover:text-[#095BAD]"
           >
             View all buses →
           </Link>
         </div>
 
         {routes.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-            <Bus className="mx-auto h-9 w-9 text-slate-300" />
-            <h3 className="mt-3 text-base font-bold text-slate-900">
+          <div className="mt-6 rounded-[20px] border border-dashed border-[#CBD5E1] bg-white p-10 text-center">
+            <Bus className="mx-auto h-9 w-9 text-[#94A3B8]" />
+            <h3 className="mt-3 text-base font-bold text-[#0F172A]">
               No routes available yet
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#64748B]">
               Schedules created by an administrator will appear here
               automatically.
             </p>
@@ -241,24 +241,24 @@ export default function HomeClient({
                 )}&destination=${encodeURIComponent(
                   route.destination
                 )}&date=${travelDate || getTodayIST()}`}
-                className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+                className="group rounded-[20px] border border-[#E8EDF5] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] transition-all hover:-translate-y-0.5 hover:border-[#BBD9F5]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                  <span className="rounded-full bg-[#EAF3FC] px-3 py-1 text-xs font-semibold text-[#0B6FD0]">
                     {route.duration}
                   </span>
-                  <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-600" />
+                  <ArrowRight className="h-4 w-4 text-[#94A3B8] transition-transform group-hover:translate-x-1 group-hover:text-[#0B6FD0]" />
                 </div>
 
-                <div className="mt-4 flex items-center gap-2 text-base font-bold text-slate-900">
+                <div className="mt-4 flex items-center gap-2 text-base font-bold text-[#0F172A]">
                   <span>{route.origin}</span>
-                  <span className="text-slate-400">→</span>
+                  <span className="text-[#94A3B8]">→</span>
                   <span>{route.destination}</span>
                 </div>
 
-                <div className="mt-3 flex items-baseline justify-between border-t border-slate-100 pt-3">
-                  <span className="text-xs text-slate-500">Starting from</span>
-                  <span className="text-lg font-extrabold text-indigo-600">
+                <div className="mt-3 flex items-baseline justify-between border-t border-[#E8EDF5] pt-3">
+                  <span className="text-xs text-[#94A3B8]">Starting from</span>
+                  <span className="text-lg font-extrabold text-[#0B6FD0]">
                     ₹{route.startingFare}
                   </span>
                 </div>
@@ -271,41 +271,41 @@ export default function HomeClient({
       {/* Feature Highlights + AI Banner */}
       <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+          <div className="rounded-[20px] border border-[#E8EDF5] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B6FD0]">
               <Ticket className="h-5 w-5" />
             </div>
-            <h3 className="mt-4 text-base font-bold text-slate-900">
+            <h3 className="mt-4 text-base font-bold text-[#0F172A]">
               Atomic 2×2 Seat Locking
             </h3>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-[#64748B]">
               Pick exact window or aisle seats backed by atomic MongoDB updates
               to prevent double-bookings.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+          <div className="rounded-[20px] border border-[#E8EDF5] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B6FD0]">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <h3 className="mt-4 text-base font-bold text-slate-900">
+            <h3 className="mt-4 text-base font-bold text-[#0F172A]">
               Instant E-Tickets &amp; Easy Cancel
             </h3>
-            <p className="mt-1.5 text-sm text-slate-500">
+            <p className="mt-1.5 text-sm text-[#64748B]">
               View printable E-Tickets immediately after checkout and cancel
               anytime to release your seats in MongoDB.
             </p>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-indigo-200 bg-indigo-50/70 p-6">
+          <div className="flex flex-col justify-between rounded-[20px] border border-[#BBD9F5] bg-[#EAF3FC]/75 p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
             <div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B6FD0] text-white">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">
+              <h3 className="mt-4 text-base font-bold text-[#0F172A]">
                 AI Trip Assistant
               </h3>
-              <p className="mt-1.5 text-sm text-slate-600">
+              <p className="mt-1.5 text-sm text-[#64748B]">
                 Ask Gemini with live MongoDB tool calling to compare fares,
                 sleeper coaches, and open window seats.
               </p>
@@ -313,7 +313,7 @@ export default function HomeClient({
             <button
               type="button"
               onClick={openAiDrawer}
-              className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="mt-4 inline-flex min-h-[44px] w-fit items-center gap-1.5 rounded-full bg-[#0B6FD0] px-5 py-2 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(11,111,208,0.22)] hover:bg-[#095BAD]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Open Trip Assistant

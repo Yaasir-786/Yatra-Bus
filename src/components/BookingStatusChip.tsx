@@ -25,14 +25,14 @@ export default function BookingStatusChip({
   const base = 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold';
   if (phase === 'upcoming') {
     return (
-      <span className={`${base} bg-indigo-100 text-indigo-700`}>
+      <span className={`${base} bg-[#EAF3FC] text-[#0B6FD0]`}>
         <Clock className="h-3 w-3" /> Upcoming
       </span>
     );
   }
   if (phase === 'departed') {
     return (
-      <span className={`${base} bg-slate-200 text-slate-700`}>
+      <span className={`${base} bg-[#F1F5F9] text-[#64748B]`}>
         <CheckCircle2 className="h-3 w-3" /> Departed
         {!compact && (
           <span className="font-normal">on {formatDepartedAt(booking.departureAt)}</span>
@@ -41,7 +41,7 @@ export default function BookingStatusChip({
     );
   }
   return (
-    <span className={`${base} bg-rose-100 text-rose-700`}>
+    <span className={`${base} bg-[#FDECEC] text-[#DC2626]`}>
       <XCircle className="h-3 w-3" /> Cancelled
     </span>
   );

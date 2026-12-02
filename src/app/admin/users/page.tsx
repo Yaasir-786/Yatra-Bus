@@ -88,45 +88,45 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
           User Management
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[#64748B]">
           Inspect registered MongoDB passengers and block or unblock accounts in
           real time
         </p>
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-700">
+        <div className="flex items-start gap-2 rounded-2xl border border-[#DC2626]/20 bg-[#FDECEC] p-3.5 text-xs font-medium text-[#DC2626]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Filters */}
-      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-[20px] border border-[#E8EDF5] bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, email, or phone..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-4 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+            className="w-full rounded-full border border-[#E8EDF5] bg-[#F1F5F9] py-2.5 pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
           />
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="inline-flex rounded-full border border-[#E8EDF5] bg-[#F7F9FC] p-1">
           {(['all', 'active', 'blocked'] as const).map((status) => (
             <button
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition-colors ${
                 statusFilter === status
-                  ? 'bg-white text-indigo-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#0B6FD0] text-white'
+                  : 'text-[#64748B] hover:text-[#0F172A]'
               }`}
             >
               {status}
@@ -136,16 +136,16 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-[20px] border border-[#E8EDF5] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 p-12 text-sm text-slate-500">
-            <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+          <div className="flex items-center justify-center gap-2 p-12 text-sm text-[#64748B]">
+            <Loader2 className="h-5 w-5 animate-spin text-[#0B6FD0]" />
             Loading users...
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                 <tr>
                   <th className="px-6 py-3.5">User</th>
                   <th className="px-6 py-3.5">Phone</th>
@@ -156,46 +156,46 @@ export default function AdminUsersPage() {
                   <th className="px-6 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E8EDF5]">
                 {filteredUsers.map((user) => {
                   const isBlocked = user.status === 'blocked';
                   const isAdmin = user.role === 'admin';
                   const isBusy = togglingId === user.id;
 
                   return (
-                    <tr key={user.id} className="hover:bg-slate-50/70">
+                    <tr key={user.id} className="hover:bg-[#F7F9FC]">
                       <td className="px-6 py-4">
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-[#0F172A]">
                           {user.name}
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-[#64748B]">
                           {user.email}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-xs font-medium text-slate-600">
+                      <td className="whitespace-nowrap px-6 py-4 text-xs font-medium text-[#64748B]">
                         {user.phone}
                       </td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             isAdmin
-                              ? 'bg-purple-100 text-purple-700'
-                              : 'bg-slate-100 text-slate-700'
+                              ? 'bg-[#EAF3FC] text-[#0B6FD0]'
+                              : 'bg-[#F1F5F9] text-[#64748B]'
                           }`}
                         >
                           {isAdmin && <ShieldCheck className="h-3 w-3" />}
                           {user.role.toUpperCase()}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-xs font-semibold text-slate-700">
+                      <td className="px-6 py-4 text-xs font-semibold text-[#0F172A]">
                         {user.bookingCount ?? 0}
                       </td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             isBlocked
-                              ? 'bg-rose-100 text-rose-700'
-                              : 'bg-emerald-100 text-emerald-700'
+                              ? 'bg-[#FDECEC] text-[#DC2626]'
+                              : 'bg-[#E8F7EE] text-[#16A34A]'
                           }`}
                         >
                           {isBlocked ? (
@@ -206,12 +206,12 @@ export default function AdminUsersPage() {
                           {isBlocked ? 'Blocked' : 'Active'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-xs text-slate-500">
+                      <td className="whitespace-nowrap px-6 py-4 text-xs text-[#64748B]">
                         {new Date(user.createdAt).toLocaleDateString('en-IN')}
                       </td>
                       <td className="px-6 py-4 text-right">
                         {isAdmin ? (
-                          <span className="text-xs font-medium text-slate-400">
+                          <span className="text-xs font-medium text-[#94A3B8]">
                             Protected Admin
                           </span>
                         ) : (
@@ -219,10 +219,10 @@ export default function AdminUsersPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleToggleStatus(user.id)}
-                            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                            className={`inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
                               isBlocked
-                                ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                ? 'border border-[#16A34A]/20 bg-[#E8F7EE] text-[#16A34A] hover:bg-[#16A34A]/15'
+                                : 'border border-[#DC2626]/20 bg-[#FDECEC] text-[#DC2626] hover:bg-[#DC2626]/10'
                             }`}
                           >
                             {isBusy ? (
@@ -244,7 +244,7 @@ export default function AdminUsersPage() {
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-6 py-10 text-center text-sm text-slate-500"
+                      className="px-6 py-10 text-center text-sm text-[#64748B]"
                     >
                       No users match your search or filter.
                     </td>

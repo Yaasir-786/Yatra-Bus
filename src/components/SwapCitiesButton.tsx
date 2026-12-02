@@ -38,7 +38,7 @@ export default function SwapCitiesButton({
       disabled={disabled}
       aria-label="Swap origin and destination"
       title="Swap origin and destination"
-      className={`flex h-12 w-12 shrink-0 items-center justify-center self-end rounded-full border border-slate-200 bg-white text-slate-600 shadow-2xs transition-all hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+      className={`flex h-12 w-12 shrink-0 items-center justify-center self-end rounded-full border border-[#E8EDF5] bg-white text-[#64748B] shadow-2xs transition-all hover:border-[#BBD9F5] hover:bg-[#EAF3FC] hover:text-[#0B6FD0] disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
     >
       <ArrowLeftRight
         className={`hidden h-4 w-4 transition-transform duration-300 sm:block ${

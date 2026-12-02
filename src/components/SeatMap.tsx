@@ -53,12 +53,12 @@ export default function SeatMap({
         }`}
         className={`relative flex ${
           isSleeper ? 'h-14 w-12' : 'h-11 w-12'
-        } flex-col items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
+        } flex-col items-center justify-center rounded-[10px] text-xs font-semibold transition-all ${
           isBooked
-            ? 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400'
+            ? 'cursor-not-allowed border border-[#E2E8F0] bg-[#E2E8F0] text-[#94A3B8]'
             : isSelected
-            ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-200'
-            : 'border-emerald-300 bg-emerald-50/60 text-emerald-800 hover:border-emerald-500 hover:bg-emerald-100'
+            ? 'border-[1.5px] border-[#0B6FD0] bg-[#0B6FD0] text-white shadow-sm ring-2 ring-[#BBD9F5]'
+            : 'border-[1.5px] border-[#0B6FD0] bg-white text-[#0B6FD0] hover:bg-[#EAF3FC]'
         }`}
       >
         <span>{seatLabel}</span>
@@ -66,10 +66,10 @@ export default function SeatMap({
           <span
             className={`mt-0.5 h-1 w-5 rounded-full ${
               isBooked
-                ? 'bg-slate-300'
+                ? 'bg-[#CBD5E1]'
                 : isSelected
-                ? 'bg-indigo-200'
-                : 'bg-emerald-400'
+                ? 'bg-[#BBD9F5]'
+                : 'bg-[#0B6FD0]/40'
             }`}
           />
         )}
@@ -78,37 +78,37 @@ export default function SeatMap({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-[20px] border border-[#E8EDF5] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
       {/* Legend */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EDF5] pb-4">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-[#64748B]">
           <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded border border-emerald-400 bg-emerald-50" />
+            <span className="h-4 w-4 rounded-[5px] border-[1.5px] border-[#0B6FD0] bg-white" />
             <span>Available</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded border border-indigo-600 bg-indigo-600" />
+            <span className="h-4 w-4 rounded-[5px] border border-[#0B6FD0] bg-[#0B6FD0]" />
             <span>Selected</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded border border-slate-300 bg-slate-200" />
+            <span className="h-4 w-4 rounded-[5px] border border-[#CBD5E1] bg-[#E2E8F0]" />
             <span>Booked</span>
           </div>
         </div>
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+        <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-xs font-semibold text-[#64748B]">
           2×2 {busType} Layout
         </span>
       </div>
 
       {/* Bus Deck Frame */}
-      <div className="mx-auto max-w-xs rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4">
+      <div className="mx-auto max-w-xs rounded-2xl border border-[#E8EDF5] bg-[#F7F9FC] p-4">
         {/* Driver Cabin */}
-        <div className="mb-4 flex items-center justify-between border-b border-dashed border-slate-300 pb-3">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="mb-4 flex items-center justify-between border-b border-dashed border-[#CBD5E1] pb-3">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
             Front Entry
           </span>
-          <div className="flex items-center gap-1.5 rounded-lg bg-slate-200/80 px-2.5 py-1 text-xs font-medium text-slate-600">
-            <Disc className="h-4 w-4 text-slate-700" />
+          <div className="flex items-center gap-1.5 rounded-full bg-[#E2E8F0]/80 px-3 py-1 text-xs font-medium text-[#64748B]">
+            <Disc className="h-4 w-4 text-[#0F172A]" />
             <span>Driver</span>
           </div>
         </div>
@@ -124,7 +124,7 @@ export default function SeatMap({
               </div>
 
               {/* Center Aisle */}
-              <div className="w-6 text-center text-[10px] font-medium text-slate-300">
+              <div className="w-6 text-center text-[10px] font-medium text-[#94A3B8]">
                 {rowIndex + 1}
               </div>
 

@@ -113,8 +113,8 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-12 text-sm text-slate-500">
-        <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+      <div className="flex items-center justify-center gap-2 rounded-[20px] border border-[#E8EDF5] bg-white p-12 text-sm text-[#64748B] shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+        <Loader2 className="h-5 w-5 animate-spin text-[#0B6FD0]" />
         Loading MongoDB dashboard metrics...
       </div>
     );
@@ -122,7 +122,7 @@ export default function AdminDashboardPage() {
 
   if (error || !stats) {
     return (
-      <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
+      <div className="flex items-start gap-2 rounded-[20px] border border-[#DC2626]/20 bg-[#FDECEC] p-5 text-sm text-[#DC2626]">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
         <span>{error ?? 'Could not load dashboard metrics.'}</span>
       </div>
@@ -135,7 +135,7 @@ export default function AdminDashboardPage() {
       value: stats.totalUsers,
       sub: `${stats.totalUsers - stats.blockedUsers} active accounts`,
       icon: Users,
-      tone: 'bg-indigo-100 text-indigo-700',
+      tone: 'bg-[#EAF3FC] text-[#0B6FD0]',
       href: '/admin/users',
     },
     {
@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
       value: stats.blockedUsers,
       sub: 'Restricted from booking',
       icon: UserX,
-      tone: 'bg-rose-100 text-rose-700',
+      tone: 'bg-[#FDECEC] text-[#DC2626]',
       href: '/admin/users',
     },
     {
@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
       value: stats.activeSchedules,
       sub: 'Across Indian corridors',
       icon: Bus,
-      tone: 'bg-sky-100 text-sky-700',
+      tone: 'bg-[#EAF3FC] text-[#0B6FD0]',
       href: '/admin/buses',
     },
     {
@@ -159,7 +159,7 @@ export default function AdminDashboardPage() {
       value: `₹${stats.totalRevenue.toLocaleString('en-IN')}`,
       sub: 'Confirmed ticket sales',
       icon: IndianRupee,
-      tone: 'bg-emerald-100 text-emerald-700',
+      tone: 'bg-[#E8F7EE] text-[#16A34A]',
       href: '/admin/bookings',
     },
     {
@@ -167,7 +167,7 @@ export default function AdminDashboardPage() {
       value: stats.upcomingPassengers,
       sub: `${stats.upcomingBookings} upcoming bookings`,
       icon: Users,
-      tone: 'bg-indigo-100 text-indigo-700',
+      tone: 'bg-[#EAF3FC] text-[#0B6FD0]',
       href: '/admin/bookings',
     },
     {
@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
       value: stats.departedPassengers,
       sub: `${stats.departedBookings} completed bookings`,
       icon: Bus,
-      tone: 'bg-slate-200 text-slate-700',
+      tone: 'bg-[#F1F5F9] text-[#64748B]',
       href: '/admin/bookings',
     },
   ];
@@ -183,10 +183,10 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
           Admin Dashboard
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[#64748B]">
           Live MongoDB overview of users, schedules, and ticket revenue
         </p>
       </div>
@@ -199,10 +199,10 @@ export default function AdminDashboardPage() {
             <Link
               key={kpi.label}
               href={kpi.href}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-indigo-200 hover:shadow-md"
+              className="rounded-[20px] border border-[#E8EDF5] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] transition-all hover:border-[#BBD9F5]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                   {kpi.label}
                 </span>
                 <span
@@ -211,27 +211,27 @@ export default function AdminDashboardPage() {
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <div className="mt-3 text-2xl font-extrabold text-slate-900">
+              <div className="mt-3 text-2xl font-extrabold text-[#0F172A]">
                 {kpi.value}
               </div>
-              <div className="mt-1 text-xs text-slate-500">{kpi.sub}</div>
+              <div className="mt-1 text-xs text-[#64748B]">{kpi.sub}</div>
             </Link>
           );
         })}
       </div>
 
       {/* AI Operations Insights Card */}
-      <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/80 to-white p-5 shadow-xs">
+      <div className="rounded-[20px] border border-[#BBD9F5] bg-[#EAF3FC]/75 p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B6FD0] text-white">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-[#0F172A]">
                 AI Operations Insights
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#64748B]">
                 Analyze live route occupancy, revenue, and cancellation risk via
                 Gemini
               </p>
@@ -243,7 +243,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={cancelInsights}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full border border-[#E8EDF5] bg-white px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F7F9FC]"
               >
                 <X className="h-3.5 w-3.5" />
                 Cancel
@@ -253,7 +253,7 @@ export default function AdminDashboardPage() {
               type="button"
               disabled={insightsLoading}
               onClick={() => void handleGenerateInsights()}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-full bg-[#0B6FD0] px-5 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(11,111,208,0.22)] transition-colors hover:bg-[#095BAD] disabled:opacity-60"
             >
               {insightsLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -268,15 +268,15 @@ export default function AdminDashboardPage() {
         </div>
 
         {insightsError && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+          <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#DC2626]/20 bg-[#FDECEC] p-3.5 text-xs text-[#DC2626]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{insightsError}</span>
           </div>
         )}
 
         {insights && (
-          <div className="mt-4 whitespace-pre-wrap rounded-xl border border-indigo-100 bg-white p-4 text-xs leading-relaxed text-slate-700">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+          <div className="mt-4 whitespace-pre-wrap rounded-2xl border border-[#BBD9F5] bg-white p-4 text-xs leading-relaxed text-[#0F172A]">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.06em] text-[#0B6FD0]">
               {aiUnavailable ? 'Quick summary (AI unavailable)' : 'AI generated'}
             </p>
             {insights}
@@ -285,22 +285,22 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Recent Bookings */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <div className="overflow-hidden rounded-[20px] border border-[#E8EDF5] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+        <div className="flex items-center justify-between border-b border-[#E8EDF5] px-6 py-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-[#0F172A]">
               Recent Bookings
             </h2>
-            <div className="mt-2 inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+            <div className="mt-2 inline-flex rounded-full border border-[#E8EDF5] bg-[#F7F9FC] p-1">
               {(['upcoming', 'departed'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setRecentTab(tab)}
-                  className={`rounded-md px-3 py-1 text-[11px] font-semibold capitalize ${
+                  className={`rounded-full px-3.5 py-1 text-[11px] font-semibold capitalize transition-colors ${
                     recentTab === tab
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 hover:bg-white'
+                      ? 'bg-[#0B6FD0] text-white'
+                      : 'text-[#64748B] hover:bg-white'
                   }`}
                 >
                   {tab} (
@@ -314,7 +314,7 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/bookings"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B6FD0] hover:text-[#095BAD]"
           >
             View all
             <ArrowRight className="h-3.5 w-3.5" />
@@ -323,7 +323,7 @@ export default function AdminDashboardPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <thead className="bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
               <tr>
                 <th className="px-6 py-3">Booking Ref</th>
                 <th className="px-6 py-3">Passenger / User</th>
@@ -333,7 +333,7 @@ export default function AdminDashboardPage() {
                 <th className="px-6 py-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E8EDF5]">
               {(recentTab === 'upcoming'
                 ? stats.recentBookings
                 : stats.recentDepartedBookings
@@ -343,33 +343,33 @@ export default function AdminDashboardPage() {
                     key={booking.id}
                     className={
                       booking.phase === 'departed'
-                        ? 'bg-slate-50/70 text-slate-500'
-                        : 'hover:bg-slate-50/70'
+                        ? 'bg-[#F7F9FC] text-[#64748B]'
+                        : 'hover:bg-[#F7F9FC]'
                     }
                   >
-                    <td className="px-6 py-3.5 font-semibold text-slate-900">
+                    <td className="whitespace-nowrap px-6 py-3.5 font-semibold text-[#0F172A]">
                       {booking.bookingRef}
                     </td>
                     <td className="px-6 py-3.5">
-                      <div className="font-medium text-slate-800">
+                      <div className="font-medium text-[#0F172A]">
                         {booking.userName}
                       </div>
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-[#94A3B8]">
                         {booking.userEmail}
                       </div>
                     </td>
                     <td className="px-6 py-3.5">
-                      <div className="font-medium text-slate-800">
+                      <div className="font-medium text-[#0F172A]">
                         {booking.origin} → {booking.destination}
                       </div>
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-[#94A3B8]">
                         {booking.busName}
                       </div>
                     </td>
-                    <td className="px-6 py-3.5 text-xs font-semibold text-indigo-700">
+                    <td className="px-6 py-3.5 text-xs font-semibold text-[#0B6FD0]">
                       {booking.passengers.map((p) => p.seatNumber).join(', ')}
                     </td>
-                    <td className="px-6 py-3.5 font-semibold text-slate-900">
+                    <td className="px-6 py-3.5 font-semibold text-[#0F172A]">
                       ₹{booking.totalAmount.toLocaleString('en-IN')}
                     </td>
                     <td className="px-6 py-3.5">
@@ -386,7 +386,7 @@ export default function AdminDashboardPage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-6 py-8 text-center text-sm text-slate-500"
+                    className="px-6 py-8 text-center text-sm text-[#64748B]"
                   >
                     No bookings recorded yet.
                   </td>

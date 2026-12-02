@@ -138,8 +138,8 @@ function MyBookingsContent() {
 
   if (authLoading) {
     return (
-      <div className="mx-auto flex max-w-5xl items-center justify-center gap-2 px-4 py-16 text-sm text-slate-500">
-        <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+      <div className="mx-auto flex max-w-5xl items-center justify-center gap-2 px-4 py-16 text-sm text-[#64748B]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#0B6FD0]" />
         Checking session...
       </div>
     );
@@ -148,18 +148,18 @@ function MyBookingsContent() {
   if (!currentUser) {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
-          <Ticket className="mx-auto h-10 w-10 text-indigo-500" />
-          <h1 className="mt-3 text-xl font-bold text-slate-900">
+        <div className="rounded-[20px] border border-[#E8EDF5] bg-white p-8 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+          <Ticket className="mx-auto h-10 w-10 text-[#0B6FD0]" />
+          <h1 className="mt-3 text-xl font-bold text-[#0F172A]">
             Sign in to view your bookings
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-[#64748B]">
             Access your confirmed E-Tickets, seat details, and cancellation
             options stored in MongoDB.
           </p>
           <Link
             href="/login"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B6FD0] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#095BAD]"
           >
             <LogIn className="h-4 w-4" />
             Go to Login
@@ -182,18 +182,18 @@ function MyBookingsContent() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
             My Bookings
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#64748B]">
             Manage upcoming bus journeys and download E-Tickets for{' '}
-            <span className="font-semibold text-slate-700">
+            <span className="font-semibold text-[#0F172A]">
               {currentUser.name}
             </span>
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+        <div className="inline-flex rounded-full border border-[#E8EDF5] bg-white p-1 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
           {(
             [
               ['upcoming', 'Upcoming'],
@@ -205,10 +205,10 @@ function MyBookingsContent() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 tab === key
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-600 hover:bg-slate-50'
+                  ? 'bg-[#0B6FD0] text-white'
+                  : 'text-[#64748B] hover:bg-[#F7F9FC]'
               }`}
             >
               {label} ({counts[key]})
@@ -218,8 +218,8 @@ function MyBookingsContent() {
       </div>
 
       {justBookedRef && (
-        <div className="mt-5 flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="mt-5 flex items-center gap-2.5 rounded-2xl border border-[#16A34A]/20 bg-[#E8F7EE] p-4 text-sm font-medium text-[#16A34A]">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" />
           <span>
             Booking confirmed! Your reference is{' '}
             <strong className="font-bold">{justBookedRef}</strong>. Your seats
@@ -229,31 +229,31 @@ function MyBookingsContent() {
       )}
 
       {error && (
-        <div className="mt-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="mt-5 flex items-start gap-2 rounded-2xl border border-[#DC2626]/20 bg-[#FDECEC] p-4 text-sm text-[#DC2626]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="mt-8 flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-12 text-sm text-slate-500">
-          <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+        <div className="mt-8 flex items-center justify-center gap-2 rounded-[20px] border border-[#E8EDF5] bg-white p-12 text-sm text-[#64748B] shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0B6FD0]" />
           Loading your bookings...
         </div>
       ) : filteredBookings.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <Ticket className="mx-auto h-10 w-10 text-slate-300" />
-          <h2 className="mt-3 text-base font-bold text-slate-900">
+        <div className="mt-8 rounded-[20px] border border-dashed border-[#CBD5E1] bg-white p-12 text-center">
+          <Ticket className="mx-auto h-10 w-10 text-[#94A3B8]" />
+          <h2 className="mt-3 text-base font-bold text-[#0F172A]">
             {emptyMessage}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#64748B]">
             {tab === 'upcoming'
               ? 'Search available intercity buses to book your next trip.'
               : 'Your tickets will appear here when their status changes.'}
           </p>
           <Link
             href="/buses"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0B6FD0] px-5 py-2 text-xs font-semibold text-white hover:bg-[#095BAD]"
           >
             Search Buses
           </Link>
@@ -267,7 +267,7 @@ function MyBookingsContent() {
             return (
               <div
                 key={booking.id}
-                className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-xs ${
+                className={`rounded-[20px] border border-[#E8EDF5] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] ${
                   booking.phase === 'departed' || booking.phase === 'cancelled'
                     ? 'opacity-70'
                     : ''
@@ -276,35 +276,35 @@ function MyBookingsContent() {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                      <span className="whitespace-nowrap rounded-full bg-[#F1F5F9] px-3 py-1 text-xs font-bold text-[#0F172A]">
                         {booking.bookingRef}
                       </span>
                       <BookingStatusChip booking={booking} compact />
                       {booking.phase === 'upcoming' && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0B6FD0]">
                           <Clock className="h-3 w-3" />
                           {departsHint(booking)}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-lg font-bold text-slate-900">
+                    <div className="flex flex-wrap items-center gap-2 text-lg font-bold text-[#0F172A]">
                       <span>{booking.origin}</span>
-                      <ArrowRight className="h-4 w-4 text-indigo-600" />
+                      <ArrowRight className="h-4 w-4 text-[#0B6FD0]" />
                       <span>{booking.destination}</span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#64748B]">
                       <span className="inline-flex items-center gap-1">
-                        <BusIcon className="h-3.5 w-3.5 text-slate-400" />
+                        <BusIcon className="h-3.5 w-3.5 text-[#94A3B8]" />
                         {booking.busName} ({booking.busNumber})
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                        <Calendar className="h-3.5 w-3.5 text-[#94A3B8]" />
                         {booking.travelDate}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        <Clock className="h-3.5 w-3.5 text-[#94A3B8]" />
                         {booking.departureTime}
                         {booking.arrivalTime ? ' - ' : ''}
                         {booking.arrivalTime && (
@@ -319,11 +319,11 @@ function MyBookingsContent() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                      <span className="font-medium text-slate-500">Seats:</span>
+                      <span className="font-medium text-[#64748B]">Seats:</span>
                       {booking.passengers.map((p) => (
                         <span
                           key={p.seatNumber}
-                          className="rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700"
+                          className="rounded-full bg-[#EAF3FC] px-2.5 py-0.5 font-semibold text-[#0B6FD0]"
                         >
                           {p.seatNumber} ({p.name.split(' ')[0]})
                         </span>
@@ -331,19 +331,19 @@ function MyBookingsContent() {
                     </div>
                   </div>
 
-                  <div className="flex flex-row items-center justify-between gap-4 border-t border-slate-100 pt-4 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+                  <div className="flex flex-row items-center justify-between gap-4 border-t border-[#E8EDF5] pt-4 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                     <div className="sm:text-right">
-                      <div className="text-xs text-slate-400">Total Fare</div>
-                      <div className="text-xl font-extrabold text-slate-900">
+                      <div className="text-xs text-[#94A3B8]">Total Fare</div>
+                      <div className="text-xl font-extrabold text-[#0F172A]">
                         ₹{booking.totalAmount.toLocaleString('en-IN')}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedBooking(booking)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                        className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full border border-[#E8EDF5] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:bg-[#F7F9FC]"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         View E-Ticket
@@ -354,7 +354,7 @@ function MyBookingsContent() {
                           type="button"
                           disabled={isCancelling}
                           onClick={() => void handleCancel(booking.id)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-60"
+                          className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full border border-[#DC2626]/20 bg-[#FDECEC] px-4 py-2 text-xs font-semibold text-[#DC2626] transition-colors hover:bg-[#DC2626]/10 disabled:opacity-60"
                         >
                           {isCancelling ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />

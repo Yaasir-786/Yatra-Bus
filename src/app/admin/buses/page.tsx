@@ -435,10 +435,10 @@ export default function AdminBusesPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
             Bus Routes &amp; Services
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#64748B]">
             Permanent routes auto-renewed up to 60 days ahead with per-date seat
             inventory
           </p>
@@ -448,23 +448,23 @@ export default function AdminBusesPage() {
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-full border border-[#E8EDF5] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F7F9FC]"
               aria-label="More actions"
             >
               <MoreHorizontal className="h-4 w-4" />
               More
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-full z-20 mt-1 w-56 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-1.5 w-56 rounded-2xl border border-[#E8EDF5] bg-white p-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.1)]">
                 <button
                   type="button"
                   onClick={() => {
                     setMenuOpen(false);
                     setCleanupConfirm(schedules.filter((t) => isPast(t)).length);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]"
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                  <Trash2 className="h-3.5 w-3.5 text-[#DC2626]" />
                   Clean up old trips
                 </button>
               </div>
@@ -473,7 +473,7 @@ export default function AdminBusesPage() {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-full bg-[#0B6FD0] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(11,111,208,0.22)] transition-colors hover:bg-[#095BAD]"
           >
             <Plus className="h-4 w-4" />
             Create Route
@@ -482,20 +482,20 @@ export default function AdminBusesPage() {
       </div>
 
       {notice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-800">
+        <div className="rounded-2xl border border-[#16A34A]/20 bg-[#E8F7EE] p-3.5 text-xs font-semibold text-[#16A34A]">
           {notice}
         </div>
       )}
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-700">
+        <div className="flex items-start gap-2 rounded-2xl border border-[#DC2626]/20 bg-[#FDECEC] p-3.5 text-xs font-medium text-[#DC2626]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-12 text-sm text-slate-500">
-          <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+        <div className="flex items-center justify-center gap-2 rounded-[20px] border border-[#E8EDF5] bg-white p-12 text-sm text-[#64748B] shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0B6FD0]" />
           Loading routes and schedules...
         </div>
       ) : (
@@ -505,7 +505,7 @@ export default function AdminBusesPage() {
             return (
               <div
                 key={service.id}
-                className="rounded-2xl border border-slate-200 bg-white shadow-xs"
+                className="rounded-[20px] border border-[#E8EDF5] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
               >
                 <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center lg:justify-between">
                   <button
@@ -513,59 +513,59 @@ export default function AdminBusesPage() {
                     onClick={() => toggleExpanded(service.id)}
                     className="flex flex-1 items-start gap-3 text-left"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FC] text-[#0B6FD0]">
                       <BusIcon className="h-4 w-4" />
                     </span>
                     <span className="space-y-1.5">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-bold text-slate-900">
+                        <span className="text-base font-bold text-[#0F172A]">
                           {service.busName}
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                        <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs font-semibold text-[#64748B]">
                           {service.busType}
                         </span>
-                        <span className="text-xs font-medium text-slate-400">
+                        <span className="text-xs font-medium text-[#94A3B8]">
                           {service.busNumber}
                         </span>
                         {service.return.enabled && (
-                          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                          <span className="rounded-full bg-[#EAF3FC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B6FD0]">
                             Has return trip
                           </span>
                         )}
                         {!service.active && (
-                          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                          <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748B]">
                             Paused
                           </span>
                         )}
                         <ChevronDown
-                          className={`h-4 w-4 text-slate-400 transition-transform ${
+                          className={`h-4 w-4 text-[#94A3B8] transition-transform ${
                             isExpanded ? 'rotate-180' : ''
                           }`}
                         />
                       </span>
                       <span className="flex flex-wrap items-center gap-3 text-sm">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
                           {service.origin}
-                          <ArrowRight className="h-3.5 w-3.5 text-indigo-600" />
+                          <ArrowRight className="h-3.5 w-3.5 text-[#0B6FD0]" />
                           {service.destination}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                          <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
+                          <Clock className="h-3.5 w-3.5 text-[#94A3B8]" />
                           {service.departureTime} → {service.arrivalTime}
                           <DayBadge offset={service.arrivalDayOffset} />
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                        <span className="inline-flex items-center gap-1 text-xs text-[#64748B]">
+                          <Calendar className="h-3.5 w-3.5 text-[#94A3B8]" />
                           through {through}
                         </span>
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-[11px] font-semibold text-[#64748B]">
                           {daysLabel(service.operatingDays)}
                         </span>
                       </span>
                       <span className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-                        <span className="text-emerald-700">{upcoming} upcoming</span>
-                        <span className="text-slate-400">{past} past</span>
-                        <span className="text-indigo-700">
+                        <span className="text-[#16A34A]">{upcoming} upcoming</span>
+                        <span className="text-[#94A3B8]">{past} past</span>
+                        <span className="text-[#0B6FD0]">
                           Upcoming occupancy {occupancy}%
                         </span>
                       </span>
@@ -573,7 +573,7 @@ export default function AdminBusesPage() {
                   </button>
 
                   <div className="flex shrink-0 flex-col items-end gap-2">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <button
                         type="button"
                         disabled={togglingServiceId === service.id}
@@ -582,10 +582,10 @@ export default function AdminBusesPage() {
                             ? requestPause(service)
                             : void toggleServiceActive(service)
                         }
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-60 ${
+                        className={`inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${
                           service.active
-                            ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                            ? 'border-[#D97706]/25 bg-[#FEF3E2] text-[#D97706] hover:bg-[#FEF3E2]/80'
+                            : 'border-[#16A34A]/25 bg-[#E8F7EE] text-[#16A34A] hover:bg-[#E8F7EE]/80'
                         }`}
                       >
                         {togglingServiceId === service.id ? (
@@ -601,7 +601,7 @@ export default function AdminBusesPage() {
                         type="button"
                         disabled={deletingServiceId === service.id}
                         onClick={() => void deleteService(service)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                        className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full border border-[#DC2626]/20 bg-[#FDECEC] px-4 py-2 text-xs font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 disabled:opacity-60"
                       >
                         {deletingServiceId === service.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -611,7 +611,7 @@ export default function AdminBusesPage() {
                         Delete route
                       </button>
                     </div>
-                    <p className="max-w-[260px] text-right text-[10px] text-slate-400">
+                    <p className="max-w-[260px] text-right text-[10px] text-[#94A3B8]">
                       Removes this route and all its future trips. Past trips are
                       kept.
                     </p>
@@ -619,8 +619,8 @@ export default function AdminBusesPage() {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-100 px-5 py-3">
-                    <div className="mb-3 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                  <div className="border-t border-[#E8EDF5] px-5 py-4">
+                    <div className="mb-3 inline-flex rounded-full border border-[#E8EDF5] bg-[#F7F9FC] p-1">
                       {(
                         [
                           ['upcoming', 'Upcoming', upcoming],
@@ -634,10 +634,10 @@ export default function AdminBusesPage() {
                           onClick={() =>
                             setTripTabs((prev) => ({ ...prev, [service.id]: key }))
                           }
-                          className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors ${
+                          className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors ${
                             tab === key
-                              ? 'bg-indigo-600 text-white'
-                              : 'text-slate-600 hover:bg-white'
+                              ? 'bg-[#0B6FD0] text-white'
+                              : 'text-[#64748B] hover:bg-white'
                           }`}
                         >
                           {label} ({count})
@@ -645,68 +645,70 @@ export default function AdminBusesPage() {
                       ))}
                     </div>
                     {shown.length === 0 ? (
-                      <p className="py-3 text-center text-xs text-slate-400">
+                      <p className="py-3 text-center text-xs text-[#94A3B8]">
                         No {tab} trips for this route.
                       </p>
                     ) : (
-                      <table className="w-full text-left text-xs">
-                        <thead className="text-[11px] uppercase tracking-wider text-slate-400">
-                          <tr>
-                            <th className="py-2">Date</th>
-                            <th>Leg</th>
-                            <th>Times</th>
-                            <th>Status</th>
-                            <th>Seats</th>
-                            <th />
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-50">
-                          {shown.map((trip) => {
-                            const tripPast = isPast(trip);
-                            return (
-                              <tr key={trip.id}>
-                                <td className="py-2 font-semibold text-slate-800">
-                                  {trip.travelDate}
-                                </td>
-                                <td className="text-slate-500">
-                                  {trip.isReturnLeg ? 'Return' : 'Onward'}
-                                </td>
-                                <td className="text-slate-600">
-                                  {trip.departureTime} → {trip.arrivalTime}
-                                  <DayBadge offset={trip.arrivalDayOffset ?? 0} />
-                                  <span className="ml-1 text-[10px] text-slate-400">
-                                    ({addDaysIST(trip.travelDate || getTodayIST(), trip.arrivalDayOffset ?? 0)})
-                                  </span>
-                                </td>
-                                <td>
-                                  <span
-                                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                                      tripPast
-                                        ? 'bg-slate-100 text-slate-600'
-                                        : 'bg-emerald-100 text-emerald-700'
-                                    }`}
-                                  >
-                                    {tripPast ? 'Departed' : 'Upcoming'}
-                                  </span>
-                                </td>
-                                <td className="text-slate-600">
-                                  {trip.bookedSeats?.length ?? 0}/{trip.totalSeats}
-                                </td>
-                                <td className="text-right">
-                                  <button
-                                    type="button"
-                                    disabled={deletingId === trip.id}
-                                    onClick={() => void handleDeleteTrip(trip.id)}
-                                    className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
-                                  >
-                                    {deletingId === trip.id ? '...' : 'Delete'}
-                                  </button>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead className="text-[11px] uppercase tracking-[0.06em] text-[#94A3B8]">
+                            <tr>
+                              <th className="py-2 pr-3">Date</th>
+                              <th className="pr-3">Leg</th>
+                              <th className="pr-3">Times</th>
+                              <th className="pr-3">Status</th>
+                              <th className="pr-3">Seats</th>
+                              <th />
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8EDF5]">
+                            {shown.map((trip) => {
+                              const tripPast = isPast(trip);
+                              return (
+                                <tr key={trip.id}>
+                                  <td className="whitespace-nowrap py-2.5 pr-3 font-semibold text-[#0F172A]">
+                                    {trip.travelDate}
+                                  </td>
+                                  <td className="whitespace-nowrap pr-3 text-[#64748B]">
+                                    {trip.isReturnLeg ? 'Return' : 'Onward'}
+                                  </td>
+                                  <td className="whitespace-nowrap pr-3 text-[#64748B]">
+                                    {trip.departureTime} → {trip.arrivalTime}
+                                    <DayBadge offset={trip.arrivalDayOffset ?? 0} />
+                                    <span className="ml-1 text-[10px] text-[#94A3B8]">
+                                      ({addDaysIST(trip.travelDate || getTodayIST(), trip.arrivalDayOffset ?? 0)})
+                                    </span>
+                                  </td>
+                                  <td className="whitespace-nowrap pr-3">
+                                    <span
+                                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                        tripPast
+                                          ? 'bg-[#F1F5F9] text-[#64748B]'
+                                          : 'bg-[#E8F7EE] text-[#16A34A]'
+                                      }`}
+                                    >
+                                      {tripPast ? 'Departed' : 'Upcoming'}
+                                    </span>
+                                  </td>
+                                  <td className="whitespace-nowrap pr-3 text-[#64748B]">
+                                    {trip.bookedSeats?.length ?? 0}/{trip.totalSeats}
+                                  </td>
+                                  <td className="whitespace-nowrap text-right">
+                                    <button
+                                      type="button"
+                                      disabled={deletingId === trip.id}
+                                      onClick={() => void handleDeleteTrip(trip.id)}
+                                      className="rounded-full border border-[#DC2626]/20 bg-[#FDECEC] px-3 py-1 text-[11px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 disabled:opacity-60"
+                                    >
+                                      {deletingId === trip.id ? '...' : 'Delete'}
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
                     )}
                   </div>
                 )}
@@ -715,7 +717,7 @@ export default function AdminBusesPage() {
           })}
 
           {cards.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+            <div className="rounded-[20px] border border-dashed border-[#CBD5E1] bg-white p-12 text-center text-sm text-[#64748B]">
               No routes yet. Click &ldquo;Create Route&rdquo; to add a permanent
               service.
             </div>
@@ -724,12 +726,12 @@ export default function AdminBusesPage() {
       )}
 
       {cleanupConfirm !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[24px] border border-[#E8EDF5] bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+            <h2 className="text-lg font-bold text-[#0F172A]">
               Clean up old trips?
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
               <strong>{cleanupConfirm}</strong> past trip
               {cleanupConfirm === 1 ? '' : 's'} with no confirmed bookings will
               be deleted. Past trips that have confirmed bookings are skipped.
@@ -738,7 +740,7 @@ export default function AdminBusesPage() {
               <button
                 type="button"
                 onClick={() => setCleanupConfirm(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="min-h-[44px] sm:min-h-0 rounded-full border border-[#E8EDF5] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]"
               >
                 Cancel
               </button>
@@ -746,7 +748,7 @@ export default function AdminBusesPage() {
                 type="button"
                 disabled={cleaningPast}
                 onClick={() => void handleDeleteExpired()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full bg-[#DC2626] px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
               >
                 {cleaningPast && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Delete {cleanupConfirm} old trip{cleanupConfirm === 1 ? '' : 's'}
@@ -757,10 +759,10 @@ export default function AdminBusesPage() {
       )}
 
       {pauseConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-slate-900">Pause this route?</h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[24px] border border-[#E8EDF5] bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+            <h2 className="text-lg font-bold text-[#0F172A]">Pause this route?</h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
               {pauseConfirm.service.busName}: {pauseConfirm.service.origin} →{' '}
               {pauseConfirm.service.destination} has{' '}
               <strong>{pauseConfirm.count}</strong> upcoming confirmed booking
@@ -771,14 +773,14 @@ export default function AdminBusesPage() {
               <button
                 type="button"
                 onClick={() => setPauseConfirm(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="min-h-[44px] sm:min-h-0 rounded-full border border-[#E8EDF5] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]"
               >
                 Keep active
               </button>
               <button
                 type="button"
                 onClick={() => void toggleServiceActive(pauseConfirm.service)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full bg-[#D97706] px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
               >
                 <PauseCircle className="h-3.5 w-3.5" />
                 Pause route
@@ -789,10 +791,10 @@ export default function AdminBusesPage() {
       )}
 
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-bold text-slate-900">Delete route?</h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[24px] border border-[#E8EDF5] bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+            <h2 className="text-lg font-bold text-[#0F172A]">Delete route?</h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
               {confirmDelete.service.busName}: {confirmDelete.service.origin} →{' '}
               {confirmDelete.service.destination} has{' '}
               <strong>{confirmDelete.count}</strong> upcoming confirmed booking
@@ -803,7 +805,7 @@ export default function AdminBusesPage() {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="min-h-[44px] sm:min-h-0 rounded-full border border-[#E8EDF5] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]"
               >
                 Keep route
               </button>
@@ -811,7 +813,7 @@ export default function AdminBusesPage() {
                 type="button"
                 disabled={deletingServiceId !== null}
                 onClick={() => void deleteService(confirmDelete.service, true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full bg-[#DC2626] px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-60"
               >
                 {deletingServiceId !== null && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -826,26 +828,26 @@ export default function AdminBusesPage() {
 
       {/* Create Route Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">Create Route</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#E8EDF5] bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+            <div className="mb-4 flex items-center justify-between border-b border-[#E8EDF5] pb-3">
+              <h2 className="text-lg font-bold text-[#0F172A]">Create Route</h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-full p-1 text-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 text-xs font-medium text-indigo-800">
+            <div className="mb-4 rounded-2xl border border-[#BBD9F5] bg-[#EAF3FC] px-3.5 py-2.5 text-xs font-medium text-[#0B6FD0]">
               This route runs automatically on the selected days and is renewed
               up to 60 days ahead until you delete it.
             </div>
 
             {formError && (
-              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <div className="mb-4 rounded-2xl border border-[#DC2626]/20 bg-[#FDECEC] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]">
                 {formError}
               </div>
             )}
@@ -853,7 +855,7 @@ export default function AdminBusesPage() {
             <form onSubmit={(e) => void handleCreate(e)} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                     Bus / Operator Name
                   </label>
                   <input
@@ -861,11 +863,11 @@ export default function AdminBusesPage() {
                     value={busName}
                     onChange={(e) => setBusName(e.target.value)}
                     placeholder="Enter operator or bus name"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                     Bus Number
                   </label>
                   <input
@@ -873,20 +875,20 @@ export default function AdminBusesPage() {
                     value={busNumber}
                     onChange={(e) => setBusNumber(e.target.value)}
                     placeholder="e.g. MH-01-AB-1234"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm uppercase focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3.5 py-2.5 text-sm uppercase text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                     Bus Type
                   </label>
                   <select
                     value={busType}
                     onChange={(e) => setBusType(e.target.value as BusType)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
                   >
                     <option value="AC">AC</option>
                     <option value="Non-AC">Non-AC</option>
@@ -894,7 +896,7 @@ export default function AdminBusesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                     Total Seats (12–60)
                   </label>
                   <input
@@ -903,11 +905,11 @@ export default function AdminBusesPage() {
                     max={60}
                     value={totalSeats}
                     onChange={(e) => setTotalSeats(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                     Fare (₹)
                   </label>
                   <input
@@ -916,13 +918,13 @@ export default function AdminBusesPage() {
                     value={fare}
                     onChange={(e) => setFare(e.target.value)}
                     placeholder="e.g. 850"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
                   Amenities (comma-separated)
                 </label>
                 <input
@@ -930,19 +932,19 @@ export default function AdminBusesPage() {
                   value={amenitiesText}
                   onChange={(e) => setAmenitiesText(e.target.value)}
                   placeholder="AC, Wi-Fi, Charging Point"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
+                  className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-[#F7F9FC] p-3.5">
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#94A3B8]">
                     Operating Days
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => setOperatingDays([...DAYS_OF_WEEK])} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Everyday</button>
-                    <button type="button" onClick={() => setOperatingDays([...WEEKDAYS])} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Weekdays</button>
-                    <button type="button" onClick={() => setOperatingDays([...WEEKENDS])} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">Weekends</button>
+                    <button type="button" onClick={() => setOperatingDays([...DAYS_OF_WEEK])} className="rounded-full border border-[#E8EDF5] bg-white px-3 py-1 text-[11px] font-semibold text-[#64748B] hover:border-[#BBD9F5] hover:bg-[#EAF3FC] hover:text-[#0B6FD0]">Everyday</button>
+                    <button type="button" onClick={() => setOperatingDays([...WEEKDAYS])} className="rounded-full border border-[#E8EDF5] bg-white px-3 py-1 text-[11px] font-semibold text-[#64748B] hover:border-[#BBD9F5] hover:bg-[#EAF3FC] hover:text-[#0B6FD0]">Weekdays</button>
+                    <button type="button" onClick={() => setOperatingDays([...WEEKENDS])} className="rounded-full border border-[#E8EDF5] bg-white px-3 py-1 text-[11px] font-semibold text-[#64748B] hover:border-[#BBD9F5] hover:bg-[#EAF3FC] hover:text-[#0B6FD0]">Weekends</button>
                   </div>
                 </div>
                 <div className="grid grid-cols-7 gap-1.5">
@@ -953,10 +955,10 @@ export default function AdminBusesPage() {
                         key={day}
                         type="button"
                         onClick={() => toggleDay(day)}
-                        className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                        className={`rounded-full py-2 text-xs font-semibold transition-colors ${
                           selected
-                            ? 'bg-indigo-600 text-white shadow-xs'
-                            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                            ? 'bg-[#0B6FD0] text-white shadow-2xs'
+                            : 'border border-[#E8EDF5] bg-white text-[#64748B] hover:bg-[#F1F5F9]'
                         }`}
                       >
                         {day}
@@ -967,34 +969,34 @@ export default function AdminBusesPage() {
               </div>
 
               {/* Onward */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-[#F7F9FC] p-3.5">
+                <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.06em] text-[#94A3B8]">
                   Onward Trip
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <CityAutocomplete id="admin-origin" label="Origin" value={origin} onChange={setOrigin} placeholder="Select origin city..." iconColor="text-indigo-600" />
-                  <CityAutocomplete id="admin-destination" label="Destination" value={destination} onChange={setDestination} placeholder="Select destination city..." iconColor="text-rose-500" />
+                  <CityAutocomplete id="admin-origin" label="Origin" value={origin} onChange={setOrigin} placeholder="Select origin city..." iconColor="text-[#0B6FD0]" />
+                  <CityAutocomplete id="admin-destination" label="Destination" value={destination} onChange={setDestination} placeholder="Select destination city..." iconColor="text-[#DC2626]" />
                 </div>
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">Departure</label>
-                    <input type="time" value={departureTime} onChange={(e) => { setDepartureTime(e.target.value); setArrivalDayOffset(suggestedArrivalDayOffset(e.target.value, arrivalTime)); }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+                    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Departure</label>
+                    <input type="time" value={departureTime} onChange={(e) => { setDepartureTime(e.target.value); setArrivalDayOffset(suggestedArrivalDayOffset(e.target.value, arrivalTime)); }} className="w-full rounded-[14px] border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">Arrival</label>
-                    <input type="time" value={arrivalTime} onChange={(e) => { setArrivalTime(e.target.value); setArrivalDayOffset(suggestedArrivalDayOffset(departureTime, e.target.value)); }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+                    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Arrival</label>
+                    <input type="time" value={arrivalTime} onChange={(e) => { setArrivalTime(e.target.value); setArrivalDayOffset(suggestedArrivalDayOffset(departureTime, e.target.value)); }} className="w-full rounded-[14px] border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">Arrives</label>
-                    <select value={arrivalDayOffset} onChange={(e) => setArrivalDayOffset(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Arrives</label>
+                    <select value={arrivalDayOffset} onChange={(e) => setArrivalDayOffset(Number(e.target.value))} className="w-full rounded-[14px] border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none">
                       {OFFSET_OPTIONS.map((o) => (
                         <option key={o} value={o}>{o === 0 ? 'Same day' : o === 1 ? 'Next day (+1)' : `+${o} days`}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">Duration</label>
-                    <div className="flex h-[38px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 text-sm font-bold text-indigo-700">
+                    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Duration</label>
+                    <div className="flex h-[38px] items-center gap-1.5 rounded-[14px] border border-[#BBD9F5] bg-[#EAF3FC] px-3 text-sm font-bold text-[#0B6FD0]">
                       <Clock className="h-3.5 w-3.5 shrink-0" />
                       <span>{duration}</span>
                     </div>
@@ -1003,36 +1005,36 @@ export default function AdminBusesPage() {
               </div>
 
               {/* Return */}
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3">
+              <div className="rounded-2xl border border-[#BBD9F5] bg-[#EAF3FC]/55 p-3.5">
                 <label className="flex cursor-pointer items-center gap-3">
-                  <input type="checkbox" checked={createReturn} onChange={(e) => setCreateReturn(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                  <input type="checkbox" checked={createReturn} onChange={(e) => setCreateReturn(e.target.checked)} className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0B6FD0] focus:ring-[#BBD9F5]" />
                   <div>
-                    <span className="text-sm font-semibold text-slate-900">Also create return trip</span>
-                    <span className="ml-2 text-xs text-slate-500">({destination || 'Dest'} → {origin || 'Origin'})</span>
+                    <span className="text-sm font-semibold text-[#0F172A]">Also create return trip</span>
+                    <span className="ml-2 text-xs text-[#64748B]">({destination || 'Dest'} → {origin || 'Origin'})</span>
                   </div>
-                  <RefreshCw className="ml-auto h-4 w-4 text-indigo-600" />
+                  <RefreshCw className="ml-auto h-4 w-4 text-[#0B6FD0]" />
                 </label>
                 {createReturn && (
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-600">Return Departure</label>
-                      <input type="time" value={returnDepartureTime} onChange={(e) => { setReturnDepartureTime(e.target.value); setReturnArrivalDayOffset(suggestedArrivalDayOffset(e.target.value, returnArrivalTime || arrivalTime)); }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+                      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Return Departure</label>
+                      <input type="time" value={returnDepartureTime} onChange={(e) => { setReturnDepartureTime(e.target.value); setReturnArrivalDayOffset(suggestedArrivalDayOffset(e.target.value, returnArrivalTime || arrivalTime)); }} className="w-full rounded-[14px] border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none" />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-600">Return Arrival</label>
-                      <input type="time" value={returnArrivalTime} onChange={(e) => { setReturnArrivalTime(e.target.value); setReturnArrivalDayOffset(suggestedArrivalDayOffset(returnDepartureTime || departureTime, e.target.value)); }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+                      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Return Arrival</label>
+                      <input type="time" value={returnArrivalTime} onChange={(e) => { setReturnArrivalTime(e.target.value); setReturnArrivalDayOffset(suggestedArrivalDayOffset(returnDepartureTime || departureTime, e.target.value)); }} className="w-full rounded-[14px] border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none" />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-600">Arrives</label>
-                      <select value={returnArrivalDayOffset} onChange={(e) => setReturnArrivalDayOffset(Number(e.target.value))} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Arrives</label>
+                      <select value={returnArrivalDayOffset} onChange={(e) => setReturnArrivalDayOffset(Number(e.target.value))} className="w-full rounded-[14px] border border-[#E8EDF5] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none">
                         {OFFSET_OPTIONS.map((o) => (
                           <option key={o} value={o}>{o === 0 ? 'Same day' : o === 1 ? 'Next day (+1)' : `+${o} days`}</option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-slate-600">Duration</label>
-                      <div className="flex h-[38px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 text-sm font-bold text-indigo-700">
+                      <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">Duration</label>
+                      <div className="flex h-[38px] items-center gap-1.5 rounded-[14px] border border-[#BBD9F5] bg-white px-3 text-sm font-bold text-[#0B6FD0]">
                         <Clock className="h-3.5 w-3.5 shrink-0" />
                         <span>{returnDuration}</span>
                       </div>
@@ -1041,26 +1043,26 @@ export default function AdminBusesPage() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <div className="rounded-2xl border border-[#E8EDF5] bg-white p-3.5">
                 <button
                   type="button"
                   onClick={() => setAdvancedOpen((v) => !v)}
-                  className="flex w-full items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500"
+                  className="flex w-full items-center justify-between text-[11px] font-bold uppercase tracking-[0.06em] text-[#94A3B8]"
                 >
                   Advanced
                   <ChevronDown className={`h-4 w-4 transition-transform ${advancedOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {advancedOpen && (
                   <div className="mt-3 max-w-xs">
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">First run date (optional)</label>
-                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+                    <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">First run date (optional)</label>
+                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full rounded-[14px] border border-[#E8EDF5] bg-[#F1F5F9] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none" />
                   </div>
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-                <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">
+              <div className="flex justify-end gap-2 border-t border-[#E8EDF5] pt-4">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="min-h-[44px] sm:min-h-0 rounded-full border border-[#E8EDF5] bg-white px-5 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]">Cancel</button>
+                <button type="submit" disabled={saving} className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full bg-[#0B6FD0] px-6 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(11,111,208,0.22)] hover:bg-[#095BAD] disabled:opacity-60">
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Create Route
                 </button>

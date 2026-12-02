@@ -21,7 +21,7 @@ export default function CityAutocomplete({
   value,
   onChange,
   placeholder = 'Search city...',
-  iconColor = 'text-indigo-600',
+  iconColor = 'text-[#0B6FD0]',
   className = '',
   label,
   allowAny = false,
@@ -150,7 +150,7 @@ export default function CityAutocomplete({
           id={`${inputId}-list`}
           ref={listRef}
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+          className="absolute left-0 top-full z-50 mt-1.5 max-h-56 w-full overflow-y-auto rounded-2xl border border-[#E8EDF5] bg-white shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
         >
           {allowAny && (
             <li
@@ -160,8 +160,8 @@ export default function CityAutocomplete({
                 e.preventDefault();
                 handleSelect('');
               }}
-              className={`cursor-pointer px-4 py-2.5 text-sm text-slate-500 hover:bg-indigo-50 hover:text-indigo-700 ${
-                highlighted === 0 ? 'bg-indigo-50 text-indigo-700' : ''
+              className={`cursor-pointer px-4 py-2.5 text-sm text-[#64748B] hover:bg-[#EAF3FC] hover:text-[#0B6FD0] ${
+                highlighted === 0 ? 'bg-[#EAF3FC] text-[#0B6FD0]' : ''
               }`}
             >
               Any city
@@ -178,11 +178,11 @@ export default function CityAutocomplete({
                   e.preventDefault();
                   handleSelect(city);
                 }}
-                className={`cursor-pointer px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-indigo-50 hover:text-indigo-700 ${
+                className={`cursor-pointer px-4 py-2.5 text-sm font-medium text-[#0F172A] hover:bg-[#EAF3FC] hover:text-[#0B6FD0] ${
                   highlighted === hIdx
-                    ? 'bg-indigo-50 text-indigo-700'
+                    ? 'bg-[#EAF3FC] text-[#0B6FD0]'
                     : city === value
-                    ? 'bg-indigo-50/50 font-semibold text-indigo-700'
+                    ? 'bg-[#EAF3FC]/60 font-semibold text-[#0B6FD0]'
                     : ''
                 }`}
               >
