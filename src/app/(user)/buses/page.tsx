@@ -116,7 +116,7 @@ function BusesContent() {
         travelDate: string;
       }>(res);
       if (!ok) {
-        setError(data.error ?? 'Failed to load schedules from MongoDB.');
+        setError(data.error ?? 'Failed to load schedules. Please try again.');
         return;
       }
       setResults(data.results ?? []);
@@ -569,7 +569,7 @@ function BusesContent() {
           <div className="flex items-center justify-between">
             <h1 className="text-lg font-bold tracking-tight text-[#0F172A]">
               {loading
-                ? 'Searching MongoDB Schedules...'
+                ? 'Searching schedules...'
                 : `${filteredResults.length} bus${filteredResults.length === 1 ? '' : 'es'} on ${formatDateLabel(dateFilter, today)}`}
             </h1>
             {(originFilter || destinationFilter) && (

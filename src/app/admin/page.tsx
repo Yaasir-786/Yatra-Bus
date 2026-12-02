@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="flex items-center justify-center gap-2 rounded-[20px] border border-[#E8EDF5] bg-white p-12 text-sm text-[#64748B] shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
         <Loader2 className="h-5 w-5 animate-spin text-[#0B6FD0]" />
-        Loading MongoDB dashboard metrics...
+        Loading dashboard metrics...
       </div>
     );
   }
@@ -187,41 +187,49 @@ export default function AdminDashboardPage() {
           Admin Dashboard
         </h1>
         <p className="mt-1 text-sm text-[#64748B]">
-          Live MongoDB overview of users, schedules, and ticket revenue
+          Live overview of users, schedules, and ticket revenue
         </p>
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* 6 KPI Cards */}
+      <div className="kpi-row">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <Link
               key={kpi.label}
               href={kpi.href}
-              className="rounded-[20px] border border-[#E8EDF5] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] transition-all hover:border-[#BBD9F5]"
+              className="rounded-[16px] border border-[#E8EDF5] bg-white px-[18px] py-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)] transition-all hover:border-[#BBD9F5] hover:shadow-[0_10px_28px_rgba(11,111,208,0.1)]"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  title={kpi.label}
+                  className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]"
+                >
                   {kpi.label}
                 </span>
                 <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl ${kpi.tone}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${kpi.tone}`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <div className="mt-3 text-2xl font-extrabold text-[#0F172A]">
+              <div className="mt-1.5 whitespace-nowrap text-[26px] font-bold leading-[1.1] text-[#0F172A]">
                 {kpi.value}
               </div>
-              <div className="mt-1 text-xs text-[#64748B]">{kpi.sub}</div>
+              <div
+                title={kpi.sub}
+                className="mt-0.5 text-[12px] text-[#64748B]"
+              >
+                {kpi.sub}
+              </div>
             </Link>
           );
         })}
       </div>
 
       {/* AI Operations Insights Card */}
-      <div className="rounded-[20px] border border-[#BBD9F5] bg-[#EAF3FC]/75 p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+      <div className="!mt-4 rounded-[20px] border border-[#BBD9F5] bg-[#EAF3FC]/75 p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B6FD0] text-white">

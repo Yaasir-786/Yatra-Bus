@@ -93,7 +93,7 @@ export default function BookSchedulePage() {
     return (
       <div className="mx-auto flex max-w-4xl items-center justify-center gap-2 px-4 py-16 text-sm text-[#64748B]">
         <Loader2 className="h-4 w-4 animate-spin text-[#0B6FD0]" />
-        Loading live seat map from MongoDB...
+        Loading live seat map...
       </div>
     );
   }
@@ -466,7 +466,7 @@ export default function BookSchedulePage() {
 
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#94A3B8]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
-              Atomic MongoDB booking • Free seat release on cancellation
+              Secure instant booking • Free seat release on cancellation
             </p>
           </div>
         </form>

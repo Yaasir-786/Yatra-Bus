@@ -100,7 +100,7 @@ export default function HomeClient({
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF3FC] px-3.5 py-1 text-xs font-semibold text-[#0B6FD0]">
               <Zap className="h-3.5 w-3.5" />
               {schedulesLoading && activeSchedules.length === 0
-                ? 'Loading live MongoDB schedules...'
+                ? 'Loading live schedules...'
                 : activeSchedules.length > 0
                 ? `${activeSchedules.length} Live Schedules Across ${uniqueBusCount} Verified Buses`
                 : 'Pan-India Intercity Bus Booking'}
@@ -208,7 +208,7 @@ export default function HomeClient({
               Popular Bus Routes
             </h2>
             <p className="mt-1 text-sm text-[#64748B]">
-              Live corridors loaded from MongoDB with AC, Non-AC, and Sleeper
+              Live corridors with AC, Non-AC, and Sleeper
               options
             </p>
           </div>
@@ -279,7 +279,7 @@ export default function HomeClient({
               Atomic 2×2 Seat Locking
             </h3>
             <p className="mt-1.5 text-sm text-[#64748B]">
-              Pick exact window or aisle seats backed by atomic MongoDB updates
+              Pick exact window or aisle seats with real-time seat locking
               to prevent double-bookings.
             </p>
           </div>
@@ -293,7 +293,7 @@ export default function HomeClient({
             </h3>
             <p className="mt-1.5 text-sm text-[#64748B]">
               View printable E-Tickets immediately after checkout and cancel
-              anytime to release your seats in MongoDB.
+              anytime to release your seats instantly.
             </p>
           </div>
 
@@ -306,8 +306,8 @@ export default function HomeClient({
                 AI Trip Assistant
               </h3>
               <p className="mt-1.5 text-sm text-[#64748B]">
-                Ask Gemini with live MongoDB tool calling to compare fares,
-                sleeper coaches, and open window seats.
+                Ask our AI assistant to compare fares, sleeper coaches, and open
+                window seats in real time.
               </p>
             </div>
             <button

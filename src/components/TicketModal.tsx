@@ -35,50 +35,50 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-slate-900/50 p-4 backdrop-blur-xs sm:p-6 print:static print:overflow-visible print:bg-transparent print:p-0">
-      <div className="relative flex max-h-[calc(100dvh-32px)] w-full max-w-[560px] flex-col overflow-hidden rounded-[24px] border border-[#E8EDF5] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.18)] sm:max-h-[calc(100vh-48px)] print:max-h-none print:max-w-none print:overflow-visible print:border-slate-300 print:shadow-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-slate-900/50 p-3 backdrop-blur-xs print:static print:overflow-visible print:bg-transparent print:p-0">
+      <div className="ticket-modal relative flex max-h-[calc(100dvh-24px)] w-full max-w-[520px] flex-col overflow-hidden rounded-[24px] border border-[#E8EDF5] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.18)] print:max-h-none print:max-w-none print:overflow-visible print:border-slate-300 print:shadow-none">
         {/* Top Header */}
         <div
-          className={`flex shrink-0 items-center justify-between px-5 py-3.5 text-white ${
+          className={`tm-header flex shrink-0 items-center justify-between px-[18px] py-3 text-white ${
             isConfirmed ? 'bg-[#0B6FD0]' : 'bg-slate-700'
           }`}
         >
-          <div className="flex items-center gap-2.5">
-            <Ticket className="h-5 w-5" />
+          <div className="flex items-center gap-2">
+            <Ticket className="h-[18px] w-[18px]" />
             <div>
-              <h2 className="text-[18px] leading-snug font-bold">YatraBus E-Ticket</h2>
-              <p className="text-[13px] text-white/80">Ref: {booking.bookingRef}</p>
+              <h2 className="text-[17px] leading-tight font-bold">YatraBus E-Ticket</h2>
+              <p className="text-[12px] text-white/80">Ref: {booking.bookingRef}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1 rounded-full px-[10px] py-1 text-[12px] font-semibold ${
                 isConfirmed
                   ? 'bg-white/20 text-white'
                   : 'bg-[#FDECEC]/25 text-white'
               }`}
             >
               {isConfirmed ? (
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-3 w-3" />
               ) : (
-                <XCircle className="h-3.5 w-3.5" />
+                <XCircle className="h-3 w-3" />
               )}
               {phaseLabel}
             </span>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full p-1.5 text-white/80 hover:bg-white/15 hover:text-white"
+              className="rounded-full p-1 text-white/80 hover:bg-white/15 hover:text-white"
               aria-label="Close ticket modal"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
         {/* Status banner */}
         <div
-          className={`flex shrink-0 items-center justify-between px-5 py-2 text-[13px] font-semibold ${
+          className={`tm-status flex shrink-0 items-center justify-between px-[18px] py-[7px] text-[13px] font-semibold ${
             booking.phase === 'upcoming'
               ? 'bg-[#EAF3FC] text-[#0B6FD0]'
               : booking.phase === 'departed'
@@ -94,34 +94,34 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
               : 'Cancelled'}
           </span>
           {booking.phase === 'departed' && (
-            <span className="rounded-full border border-[#CBD5E1] px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.06em]">
+            <span className="rounded-full border border-[#CBD5E1] px-2 py-0.5 text-[10px] font-extrabold tracking-[0.06em]">
               COMPLETED / DEPARTED
             </span>
           )}
         </div>
 
         {/* Ticket Body */}
-        <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto px-5 py-4 [scrollbar-width:thin] print:overflow-visible">
+        <div className="tm-body min-h-0 flex-1 space-y-2.5 overflow-hidden px-[18px] py-3 print:overflow-visible">
           {/* Route & Schedule Info */}
-          <div className="rounded-2xl border border-[#E8EDF5] bg-[#F7F9FC] px-4 py-3.5">
+          <div className="tm-journey rounded-2xl border border-[#E8EDF5] bg-[#F7F9FC] px-[14px] py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[20px] leading-tight font-bold text-[#0F172A]">
+              <div className="flex items-center gap-2 text-[19px] leading-tight font-bold text-[#0F172A]">
                 <span>{booking.origin}</span>
                 <ArrowRight className="h-4 w-4 text-[#0B6FD0]" />
                 <span>{booking.destination}</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#0F172A] shadow-2xs ring-1 ring-[#E8EDF5]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#0F172A] shadow-2xs ring-1 ring-[#E8EDF5]">
                 <BusIcon className="h-3.5 w-3.5 text-[#0B6FD0]" />
                 {booking.busName}
               </span>
             </div>
 
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5 text-[13px] text-[#64748B] sm:grid-cols-3">
+            <div className="tm-meta mt-1.5 grid grid-cols-[auto_auto_1fr] gap-x-3 gap-y-1.5 text-[12.5px] text-[#64748B]">
               <div className="flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-[#94A3B8]" />
-                <span>{booking.travelDate}</span>
+                <span className="whitespace-nowrap">{booking.travelDate}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <Clock className="h-3.5 w-3.5 text-[#94A3B8]" />
                 <span>
                   {booking.departureTime}
@@ -136,46 +136,46 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
                   )}
                 </span>
               </div>
-              <div className="col-span-2 sm:col-span-1">
+              <div className="whitespace-nowrap">
                 Bus No:{' '}
                 <span className="font-semibold text-[#0F172A]">
                   {booking.busNumber}
                 </span>
               </div>
+              <p className="col-span-full break-all text-[12.5px] text-[#64748B]">
+                Account:{' '}
+                <span className="font-semibold text-[#0F172A]">
+                  {booking.userName} ({booking.userEmail})
+                </span>
+              </p>
             </div>
-            <p className="mt-2 text-[13px] text-[#64748B]">
-              Account:{' '}
-              <span className="font-semibold text-[#0F172A]">
-                {booking.userName} ({booking.userEmail})
-              </span>
-            </p>
           </div>
 
           {/* Passengers */}
           <div>
-            <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
+            <h3 className="tm-label mb-0.5 mt-0 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">
               Passenger & Seat Details
             </h3>
             <div className="overflow-hidden rounded-2xl border border-[#E8EDF5] bg-white">
-              <table className="w-full text-left text-[14px]">
+              <table className="w-full text-left text-[13.5px]">
                 <thead className="bg-[#F7F9FC] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
                   <tr>
-                    <th className="px-3.5 py-2">Passenger</th>
-                    <th className="px-3.5 py-2">Age / Gender</th>
-                    <th className="px-3.5 py-2 text-right">Seat</th>
+                    <th className="px-[14px] py-2">Passenger</th>
+                    <th className="px-[14px] py-2">Age / Gender</th>
+                    <th className="px-[14px] py-2 text-right">Seat</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E8EDF5]">
                   {booking.passengers.map((p) => (
                     <tr key={p.seatNumber}>
-                      <td className="px-3.5 py-2.5 font-semibold text-[#0F172A]">
+                      <td className="px-[14px] py-2 font-semibold text-[#0F172A]">
                         {p.name}
                       </td>
-                      <td className="px-3.5 py-2.5 text-[#64748B]">
+                      <td className="px-[14px] py-2 text-[#64748B]">
                         {p.age} yrs • {p.gender}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right">
-                        <span className="inline-block rounded-full bg-[#EAF3FC] px-2.5 py-0.5 text-xs font-bold text-[#0B6FD0]">
+                      <td className="px-[14px] py-2 text-right">
+                        <span className="inline-block rounded-full bg-[#EAF3FC] px-2 py-0.5 text-xs font-bold text-[#0B6FD0]">
                           {p.seatNumber}
                         </span>
                       </td>
@@ -187,7 +187,7 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
           </div>
 
           {/* Fare Breakdown */}
-          <div className="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F7F9FC] px-4 py-3.5 text-[14px]">
+          <div className="tm-fare rounded-2xl border border-dashed border-[#CBD5E1] bg-[#F7F9FC] px-[14px] py-2.5 text-[13.5px]">
             <div className="flex items-center justify-between text-[#64748B]">
               <span>
                 Base Fare (₹{unitFare} × {booking.passengers.length} seat
@@ -199,7 +199,7 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
               <span>Convenience Fee</span>
               <span className="font-semibold text-[#16A34A]">Free</span>
             </div>
-            <div className="mt-2.5 flex items-center justify-between border-t border-[#E8EDF5] pt-2 text-[17px] font-bold text-[#0F172A]">
+            <div className="tm-total mt-1.5 flex items-center justify-between border-t border-[#E8EDF5] pt-1.5 text-[16px] font-bold text-[#0F172A]">
               <span>Total Paid</span>
               <span>₹{booking.totalAmount.toLocaleString('en-IN')}</span>
             </div>
@@ -207,15 +207,15 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between border-t border-[#E8EDF5] bg-[#F7F9FC] px-5 py-3">
-          <span className="text-xs text-[#94A3B8]">
+        <div className="tm-footer flex shrink-0 items-center justify-between border-t border-[#E8EDF5] bg-[#F7F9FC] px-[18px] py-2.5">
+          <span className="text-[12px] text-[#94A3B8]">
             Booked on {new Date(booking.bookedAt).toLocaleDateString('en-IN')}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E8EDF5] bg-white px-4 text-[14px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
+              className="inline-flex h-[38px] items-center gap-1.5 rounded-full border border-[#E8EDF5] bg-white px-4 text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
             >
               <Printer className="h-4 w-4" />
               Print Ticket
@@ -223,7 +223,7 @@ export default function TicketModal({ booking, onClose }: TicketModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-10 items-center rounded-full bg-[#0B6FD0] px-5 text-[14px] font-semibold text-white hover:bg-[#095BAD]"
+              className="inline-flex h-[38px] items-center rounded-full bg-[#0B6FD0] px-4 text-[13.5px] font-semibold text-white hover:bg-[#095BAD]"
             >
               Done
             </button>

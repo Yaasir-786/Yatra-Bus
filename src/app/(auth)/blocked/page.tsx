@@ -27,7 +27,7 @@ export default function BlockedPage() {
           Access Restricted
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-          Your account has been blocked by an administrator in MongoDB. While
+          Your account has been blocked by an administrator. While
           suspended, booking tickets and accessing protected services are
           disabled.
         </p>

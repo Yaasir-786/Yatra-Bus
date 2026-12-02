@@ -170,17 +170,18 @@ function AiChatPanel({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0B6FD0] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(11,111,208,0.3)] transition-all hover:scale-[1.02] hover:bg-[#095BAD]"
+          aria-label="Ask AI Trip Assistant"
+          title="Ask AI Trip Assistant"
+          className="fixed bottom-4 right-4 z-40 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#0B6FD0] p-0 text-white shadow-[0_8px_24px_rgba(11,111,208,0.35)] transition-all hover:scale-105 hover:bg-[#095BAD] sm:bottom-6 sm:right-6"
         >
-          <Sparkles className="h-4 w-4" />
-          <span>Ask AI Trip Assistant</span>
+          <Sparkles className="h-6 w-6" />
         </button>
       )}
 
       {isOpen && (
-        <div className="fixed bottom-5 right-5 z-50 flex h-[520px] w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-[20px] border border-[#E8EDF5] bg-white shadow-[0_16px_48px_rgba(15,23,42,0.14)]">
+        <div className="fixed bottom-[80px] left-3 right-3 z-50 flex h-[calc(100dvh-96px)] max-h-none w-auto flex-col overflow-hidden rounded-[20px] border border-[#E8EDF5] bg-white shadow-[0_16px_48px_rgba(15,23,42,0.14)] sm:bottom-[84px] sm:left-auto sm:right-6 sm:h-[calc(100dvh-100px)] sm:max-h-[760px] sm:min-h-[420px] sm:w-[400px] sm:max-w-[calc(100vw-24px)]">
           {/* Header */}
-          <div className="flex items-center justify-between bg-[#0B6FD0] px-4 py-3.5 text-white">
+          <div className="flex shrink-0 items-center justify-between bg-[#0B6FD0] px-4 py-3.5 text-white">
             <div className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
                 <Bot className="h-4 w-4" />
@@ -188,7 +189,7 @@ function AiChatPanel({
               <div>
                 <h3 className="text-sm font-bold">AI Trip Assistant</h3>
                 <p className="text-[11px] text-white/80">
-                  Live MongoDB Tool Calling • Gemini
+                  Live Tool Calling • Gemini
                 </p>
               </div>
             </div>
@@ -203,10 +204,10 @@ function AiChatPanel({
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F7F9FC] p-4">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F7F9FC] p-[14px] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#CBD5E1]">
             {messages.length === 0 && (
               <div className="rounded-2xl rounded-bl-sm border border-[#E8EDF5] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0F172A] shadow-2xs">
-                Hi! I am connected to YatraBus&apos;s live MongoDB database. Ask me
+                Hi! I am connected to YatraBus&apos;s live data. Ask me
                 about routes, fares, open window vs. aisle seats, or your own
                 bookings!
               </div>
@@ -226,7 +227,7 @@ function AiChatPanel({
                   }`}
                 >
                   <div
-                    className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                    className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed [overflow-wrap:anywhere] ${
                       msg.role === 'user'
                         ? 'rounded-br-sm bg-[#0B6FD0] text-white'
                         : 'rounded-bl-sm border border-[#E8EDF5] bg-[#F1F5F9] text-[#0F172A]'
@@ -300,14 +301,14 @@ function AiChatPanel({
           </div>
 
           {/* Quick Prompt Chips */}
-          <div className="flex flex-wrap gap-1.5 border-t border-[#E8EDF5] bg-white px-3 py-2">
+          <div className="flex shrink-0 flex-nowrap gap-2 overflow-x-auto border-t border-[#E8EDF5] bg-white px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {quickPrompts.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 disabled={isStreaming}
                 onClick={() => void handleSend(chip)}
-                className="rounded-full border border-[#BBD9F5] bg-[#EAF3FC] px-2.5 py-1 text-[11px] font-medium text-[#0B6FD0] transition-colors hover:bg-[#D6E9FA] disabled:opacity-50"
+                className="shrink-0 whitespace-nowrap rounded-full border border-[#BBD9F5] bg-[#EAF3FC] px-3 py-1.5 text-[12.5px] font-medium text-[#0B6FD0] transition-colors hover:bg-[#D6E9FA] disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -320,19 +321,19 @@ function AiChatPanel({
               e.preventDefault();
               void handleSend();
             }}
-            className="flex items-center gap-2 border-t border-[#E8EDF5] bg-white p-3"
+            className="flex shrink-0 items-center gap-2 border-t border-[#E8EDF5] bg-white px-3 py-2.5"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about routes, fares, seats..."
-              className="flex-1 rounded-full border border-[#E8EDF5] bg-[#F1F5F9] px-4 py-2 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
+              className="h-[42px] flex-1 rounded-full border border-[#E8EDF5] bg-[#F1F5F9] px-4 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0B6FD0] focus:bg-white focus:ring-2 focus:ring-[#BBD9F5] focus:outline-none"
             />
             <button
               type="submit"
               disabled={isStreaming || !input.trim()}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B6FD0] text-white hover:bg-[#095BAD] disabled:opacity-50"
+              className="flex h-[42px] w-[42px] items-center justify-center rounded-full bg-[#0B6FD0] text-white hover:bg-[#095BAD] disabled:opacity-50"
               aria-label="Send message"
             >
               <Send className="h-3.5 w-3.5" />

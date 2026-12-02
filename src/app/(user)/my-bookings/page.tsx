@@ -155,7 +155,7 @@ function MyBookingsContent() {
           </h1>
           <p className="mt-1.5 text-sm text-[#64748B]">
             Access your confirmed E-Tickets, seat details, and cancellation
-            options stored in MongoDB.
+            options at any time.
           </p>
           <Link
             href="/login"
@@ -223,7 +223,7 @@ function MyBookingsContent() {
           <span>
             Booking confirmed! Your reference is{' '}
             <strong className="font-bold">{justBookedRef}</strong>. Your seats
-            are now saved in MongoDB.
+            are now saved.
           </span>
         </div>
       )}
