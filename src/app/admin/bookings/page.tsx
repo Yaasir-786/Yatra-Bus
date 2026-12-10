@@ -7,12 +7,10 @@ import {
   Loader2,
   Search,
   Users,
-  XCircle,
 } from 'lucide-react';
 import ArrivalLabel from '@/components/ArrivalLabel';
 import BookingStatusChip from '@/components/BookingStatusChip';
 import TicketModal from '@/components/TicketModal';
-import { useAppState } from '@/context/AppStateContext';
 import { parseApiResponse } from '@/lib/client-api';
 import { Booking } from '@/types';
 
@@ -26,8 +24,6 @@ interface Counts {
 }
 
 export default function AdminBookingsPage() {
-  const { cancelBooking } = useAppState();
-
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [counts, setCounts] = useState<Counts>({
     upcoming: 0,
@@ -40,7 +36,6 @@ export default function AdminBookingsPage() {
     departedPassengers: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [phase, setPhase] = useState<PhaseTab>('upcoming');
@@ -82,18 +77,6 @@ export default function AdminBookingsPage() {
   useEffect(() => {
     void fetchBookings();
   }, [fetchBookings]);
-
-  const handleCancel = async (bookingId: string) => {
-    setCancellingId(bookingId);
-    setError(null);
-    const result = await cancelBooking(bookingId);
-    setCancellingId(null);
-    if (!result.success) {
-      setError(result.error ?? 'Could not cancel booking.');
-      return;
-    }
-    await fetchBookings();
-  };
 
   const tabs: [PhaseTab, string][] = [
     ['upcoming', 'Upcoming'],
@@ -193,8 +176,6 @@ export default function AdminBookingsPage() {
               </thead>
               <tbody className="divide-y divide-[#E8EDF5]">
                 {bookings.map((booking) => {
-                  const isCancelling = cancellingId === booking.id;
-                  const canCancel = booking.phase === 'upcoming';
                   const isExpanded = expanded.has(booking.id);
 
                   return (
@@ -265,30 +246,14 @@ export default function AdminBookingsPage() {
                         <BookingStatusChip booking={booking} />
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedBooking(booking)}
-                            className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-full border border-[#E8EDF5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                            Ticket
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canCancel || isCancelling}
-                            title={canCancel ? undefined : 'Trip already departed'}
-                            onClick={() => void handleCancel(booking.id)}
-                            className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-full border border-[#DC2626]/20 bg-[#FDECEC] px-3.5 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            {isCancelling ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <XCircle className="h-3.5 w-3.5" />
-                            )}
-                            Cancel Ticket
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBooking(booking)}
+                          className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 rounded-full border border-[#E8EDF5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#F7F9FC]"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Ticket
+                        </button>
                       </td>
                     </tr>
                   );

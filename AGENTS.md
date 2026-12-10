@@ -5,7 +5,7 @@
 A full-stack Bus Ticket Booking web application built with **Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
 
 - **User Portal:** Search buses, view interactive seat maps, book/cancel tickets, and use an AI Trip Assistant.
-- **Admin Panel (`/admin`):** Manage buses/schedules, inspect/cancel tickets, and **block/unblock users**.
+- **Admin Panel (`/admin`):** Manage buses/schedules, view tickets (read-only — admins cannot cancel tickets; only the ticket owner can), and **block/unblock users**.
 
 ## Tech Stack & Conventions
 
@@ -29,7 +29,7 @@ A full-stack Bus Ticket Booking web application built with **Next.js 15 (App Rou
 5. **Pan-India Cities Dataset:** Search inputs and admin route selectors use `src/data/indianCities.ts` with `CityAutocomplete.tsx`.
 6. **Auto Return-Trip Schedule:** When an admin creates schedules (`POST /api/admin/buses`) with "Also create return trip" enabled (default `true`), the backend generates the reverse dated schedules (`destination -> origin`) automatically.
 7. **AI Model & Chat Stability:** `/api/ai/chat` and `/api/ai/admin-insights` use `@ai-sdk/google` with `getGeminiModelName()` / `getThinkingLevel()` / `googleProviderOptions()` from `src/lib/ai-config.ts` (default `gemini-3.5-flash-lite`, thinking `low`, benchmarked fastest with working tool calls), `convertToModelMessages` (last 10 messages), `stepCountIs(4)` for chat, the AI SDK `timeout` option (`totalMs` 60000 / `stepMs` 30000 / `chunkMs` 20000; insights 45000), and clean error mapping via `src/lib/ai-error.ts`. Chat history is never persisted; `AiChatDrawer` is keyed by the current user id and remounted on the `ai-chat-reset` event from auth handlers (`src/lib/ai-chat-events.ts`), and the server drops client history when the body `userId` differs from the auth-cookie identity.
-8. **Booking Phases (single source of truth):** `src/lib/trip-utils.ts` (`getBookingPhase`, `isTripDeparted`) decides `upcoming` / `departed` / `cancelled` from travelDate + departureTime in IST for every booking surface. Serialized bookings carry `phase`, `passengerCount`, `departureAt`. Cancelling a departed confirmed booking is rejected (400) for users and admins; cancelled bookings stay idempotent. Admin/My Bookings UIs use phase tabs with server-side counts; pause a RouteService with `PATCH /api/admin/services/[id] { active }` — paused services are skipped by sync and excluded from public search, `/api/routes` and the AI tool (via `src/lib/service-visibility.ts`) without deleting trips or cancelling bookings.
+8. **Booking Phases (single source of truth):** `src/lib/trip-utils.ts` (`getBookingPhase`, `isTripDeparted`) decides `upcoming` / `departed` / `cancelled` from travelDate + departureTime in IST for every booking surface. Serialized bookings carry `phase`, `passengerCount`, `departureAt`. Only the ticket owner can cancel a booking (`PATCH /api/bookings/[id]/cancel` rejects everyone else, including admins, with 403); admins can view bookings but cannot cancel tickets from the admin screen. Cancelling a departed confirmed booking is rejected (400); cancelled bookings stay idempotent. Admin/My Bookings UIs use phase tabs with server-side counts; pause a RouteService with `PATCH /api/admin/services/[id] { active }` — paused services are skipped by sync and excluded from public search, `/api/routes` and the AI tool (via `src/lib/service-visibility.ts`) without deleting trips or cancelling bookings.
 9. **Performance & Instant Navigation:**
    - MongoDB indexes on `Schedule` (`{ origin: 1, destination: 1, travelDate: 1 }` and unique `{ busId, origin, destination, travelDate, departureTime }`).
    - Do not block the public app shell (`/`, `/buses`) on auth checks; fetch `/api/auth/me` non-blockingly.
@@ -51,7 +51,7 @@ src/
 │   │   ├── page.tsx                       # Dashboard metrics + AI insights
 │   │   ├── users/page.tsx                 # User table + Block/Unblock toggle
 │   │   ├── buses/page.tsx                 # Permanent routes + per-date trips + delete guard
-│   │   └── bookings/page.tsx              # All tickets + Admin cancel action
+│   │   └── bookings/page.tsx              # All tickets (read-only; admins cannot cancel)
 │   └── api/                               # Auth, Schedules, Bookings, Admin, AI routes
 ├── components/
 │   ├── Navbar.tsx

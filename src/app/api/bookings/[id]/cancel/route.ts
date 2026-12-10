@@ -32,10 +32,9 @@ export async function PATCH(
     }
 
     const isOwner = booking.userId.toString() === user._id.toString();
-    const isAdmin = user.role === 'admin';
-    if (!isOwner && !isAdmin) {
+    if (!isOwner) {
       return NextResponse.json(
-        { error: 'You are not authorized to cancel this booking.' },
+        { error: 'Only the ticket owner can cancel this booking.' },
         { status: 403 }
       );
     }
